@@ -2,86 +2,70 @@
 import { motion } from "framer-motion";
 import { ArrowLeft, Download } from "lucide-react";
 import Link from "next/link";
+import { LinkedinIcon } from "../SocialIcons";
 
 export default function StageTogether() {
   const textVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+    hidden: { opacity: 0, y: 24 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } }
   };
 
   return (
-    <section id="stage-06" className="py-48 bg-white relative z-10 border-t border-gray-100">
-      <div className="max-w-3xl mx-auto px-6 w-full lg:pl-20 text-center">
-        
+    <section id="stage-06" className="py-24 bg-[#f6f4ee] relative z-10 border-t border-[#e5e1d5]">
+      <div className="max-w-3xl mx-auto px-6 w-full text-center">
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true }}
-          transition={{ staggerChildren: 0.2 }}
-          className="relative bg-[#0d1b2a] rounded-3xl p-12 md:p-20 overflow-hidden shadow-2xl"
+          transition={{ staggerChildren: 0.15 }}
+          className="relative bg-white border border-[#e3dfd4] rounded-3xl p-10 md:p-16 shadow-sm"
         >
-          {/* Animated background glow */}
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[400px] bg-[#4361ee]/30 rounded-full blur-[100px] pointer-events-none" />
-          
-          <div className="relative z-10 flex flex-col items-center">
-            <motion.span variants={textVariants} className="inline-flex items-center gap-2 bg-[#4361ee]/20 border border-[#4361ee]/40 text-[#4361ee] text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider mb-8">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4361ee]" />
-              Open to Opportunities
-            </motion.span>
-            
-            <motion.h2 variants={textVariants} className="text-4xl md:text-6xl font-black text-white mb-6 tracking-tight">
-              Let’s Build Together
-            </motion.h2>
-            <motion.p variants={textVariants} className="text-white/60 text-base md:text-lg max-w-lg mb-10 leading-relaxed">
-              Have an idea, a product, or a problem worth solving? Let’s collaborate and turn it into a premium experience.
-            </motion.p>
-            
-            <motion.div variants={textVariants} className="flex flex-wrap justify-center gap-4">
-              <a 
-                href="/assets/cv/CV_Joshua.pdf" 
-                download
-                className="group relative inline-flex h-12 items-center justify-center overflow-hidden rounded-xl bg-white px-6 font-bold text-[#0d1b2a] shadow-2xl transition-all hover:-translate-y-1"
-              >
-                <span className="absolute inset-0 flex h-full w-full justify-center [transform:skew(-12deg)_translateX(-150%)] group-hover:duration-1000 group-hover:[transform:skew(-12deg)_translateX(150%)]">
-                  <div className="relative h-full w-8 bg-black/10" />
-                </span>
-                <span className="relative flex items-center gap-2">
-                  <Download size={18} /> View Resume
-                </span>
-              </a>
-              <a 
-                href="mailto:joshuahh554@gmail.com" 
-                className="bg-[#4361ee] text-white px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-[#3451db] hover:-translate-y-1 transition-all shadow-lg shadow-[#4361ee]/30"
-              >
-                Direct Email: joshuahh554@gmail.com
-              </a>
-              <a 
-                href="https://www.linkedin.com/in/joshuahotama/" 
-                target="_blank" 
-                rel="noreferrer"
-                className="bg-white/10 text-white border border-white/20 px-6 py-3 rounded-xl font-bold text-sm flex items-center gap-2 hover:bg-white hover:text-[#0d1b2a] hover:-translate-y-1 transition-all"
-              >
-                <i className="bx bxl-linkedin text-lg" /> Connect on LinkedIn
-              </a>
-            </motion.div>
-          </div>
+          <motion.span variants={textVariants} className="inline-flex items-center gap-2 bg-[#eff3ff] border border-[#d6e0fb] text-[#2f5df5] text-[10px] font-bold px-3 py-1.5 rounded-full uppercase tracking-wider mb-6">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2f5df5]" />
+            Open to Collaborate
+          </motion.span>
+
+          <motion.h2 variants={textVariants} className="text-3xl md:text-5xl font-extrabold text-[#141c2f] mb-4 tracking-tight">
+            Let&apos;s Build Together
+          </motion.h2>
+          <motion.p variants={textVariants} className="text-[#526076] text-sm md:text-base max-w-md mx-auto mb-8 leading-relaxed">
+            Have an idea or product worth shipping? Reach out directly.
+          </motion.p>
+
+          <motion.div variants={textVariants} className="flex flex-wrap justify-center gap-3">
+            <a
+              href="/assets/cv/CV_Joshua.pdf"
+              download="CV_Joshua_Hotama.pdf"
+              className="bg-[#141c2f] hover:bg-[#2f5df5] text-white px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <Download size={16} /> Download CV
+            </a>
+            <a
+              href="mailto:joshuahh554@gmail.com"
+              className="bg-[#2f5df5] hover:bg-[#2249cc] text-white px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              joshuahh554@gmail.com
+            </a>
+            <a
+              href="https://www.linkedin.com/in/joshuahotama/"
+              target="_blank"
+              rel="noreferrer"
+              className="bg-[#f6f4ee] hover:bg-[#ebe7dc] text-[#141c2f] border border-[#dfdbd0] px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm inline-flex items-center gap-2 transition-colors"
+            >
+              <LinkedinIcon className="w-4 h-4 text-[#0a66c2]" /> LinkedIn
+            </a>
+          </motion.div>
         </motion.div>
 
-        <div className="mt-32 flex flex-col items-center gap-8">
-          <Link 
+        <div className="mt-16 flex flex-col items-center gap-4">
+          <Link
             href="/"
-            data-cursor="Go Back"
-            className="group flex items-center gap-2 text-[#4361ee] font-bold text-base hover:text-[#0d1b2a] transition-colors"
+            className="group flex items-center gap-2 text-[#2f5df5] font-bold text-sm hover:text-[#141c2f] transition-colors"
           >
-            <ArrowLeft size={20} className="group-hover:-translate-x-1 transition-transform" />
-            Back to Portfolio
+            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+            Back to 3D Studio
           </Link>
-          
-          <p className="text-gray-400 text-xs uppercase tracking-widest font-semibold">
-            Designed and built with curiosity, care, and clean code.
-          </p>
         </div>
-        
       </div>
     </section>
   );

@@ -109,7 +109,7 @@ export default function SkillConstellation() {
                       initial={{ opacity: 0, y: 15, scale: 0.9 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      className="absolute top-10 left-1/2 -translate-x-1/2 min-w-[120px] bg-[#0d1b2a]/95 backdrop-blur-md text-white p-3 rounded-xl shadow-2xl z-20 pointer-events-none border border-white/10"
+                      className="absolute top-10 left-1/2 -translate-x-1/2 min-w-[120px] bg-white text-[#141c2f] p-2.5 rounded-xl shadow-lg z-20 pointer-events-none border border-[#e0dcd0]"
                     >
                       <p className="font-bold text-sm text-center tracking-wide">{skill.label}</p>
                     </motion.div>

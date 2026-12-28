@@ -7,36 +7,23 @@ export default function BackToTop() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    const toggleVisibility = () => {
-      if (window.scrollY > 400) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
-    };
-    window.addEventListener("scroll", toggleVisibility);
+    const toggleVisibility = () => setIsVisible(window.scrollY > 520);
+    window.addEventListener("scroll", toggleVisibility, { passive: true });
     return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.button
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
-          onClick={scrollToTop}
-          className="fixed bottom-28 right-7 w-11 h-11 bg-[#4361ee] text-white rounded-xl flex items-center justify-center shadow-lg hover:-translate-y-1 transition-transform z-50"
+          exit={{ opacity: 0, y: 12 }}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
           aria-label="Back to top"
+          className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 w-10 h-10 bg-white hover:bg-[#141c2f] text-[#141c2f] hover:text-white border border-[#ddd9cd] rounded-full flex items-center justify-center shadow-md transition-colors z-40 cursor-pointer"
         >
-          <ArrowUp size={20} strokeWidth={2.5} />
+          <ArrowUp size={18} strokeWidth={2.3} />
         </motion.button>
       )}
     </AnimatePresence>

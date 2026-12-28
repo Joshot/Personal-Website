@@ -1,11 +1,22 @@
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"] });
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata = {
-  title: "Joshua Hotama - Personal Portfolio",
-  description: "Portfolio website of Joshua Hotama, Full Stack Developer, showcasing skills, interactive project showcases, and career journey.",
+  title: "Joshua Hotama — Full-Stack Developer",
+  description:
+    "Interactive 3D daylight portfolio of Joshua Hotama, Full-Stack Software Developer based in Tangerang. Explore web systems, UI/UX work, CV preview, and portfolio deck.",
   icons: {
     icon: "/assets/img/logoHtml.png",
   },
@@ -13,8 +24,8 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="scroll-smooth">
-      <body className={`${inter.className} min-h-screen bg-gray-50 text-[#0d1b2a] antialiased flex flex-col`}>
+    <html lang="en" className={`${jakarta.variable} ${mono.variable} scroll-smooth`}>
+      <body className="font-sans min-h-screen bg-[#f6f4ee] text-[#141c2f] antialiased flex flex-col selection:bg-[#2f5df5]/15 selection:text-[#141c2f]">
         {children}
       </body>
     </html>

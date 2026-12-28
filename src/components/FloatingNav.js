@@ -1,117 +1,156 @@
 "use client";
 import { useState, useEffect } from "react";
-import { 
-  Home, User, Lightbulb, Grid, Mail, FileText, Search, 
-  Gamepad2, Download, X, ArrowUpRight
-} from "lucide-react";
+import Link from "next/link";
+import { Search, FileText, Menu, X, Compass } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-export default function FloatingNav({ onOpenSearch }) {
+const NAV_LINKS = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "work", label: "Projects" },
+  { id: "contact", label: "Contact" },
+];
+
+export default function FloatingNav({ onOpenSearch, onOpenDocuments }) {
   const [activeSection, setActiveSection] = useState("home");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      const sections = ["home", "about", "skills", "work", "contact"];
-      const headerH = 60;
-      let currentId = "home";
-
-      sections.forEach((id) => {
-        const section = document.getElementById(id);
-        if (section) {
-          const top = section.offsetTop - headerH - 80;
-          if (window.scrollY >= top) {
-            currentId = id;
-          }
+      setScrolled(window.scrollY > 24);
+      const ids = ["home", "about", "skills", "work", "contact"];
+      let current = "home";
+      ids.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && window.scrollY >= el.offsetTop - 160) {
+          current = id;
         }
       });
-      setActiveSection(currentId);
+      setActiveSection(current);
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navItems = [
-    { id: "home", icon: <Home size={19} />, label: "Home" },
-    { id: "about", icon: <User size={19} />, label: "About" },
-    { id: "skills", icon: <Lightbulb size={19} />, label: "Skills" },
-    { id: "work", icon: <Grid size={19} />, label: "Projects (20+)" },
-    { id: "contact", icon: <Mail size={19} />, label: "Contact" },
-  ];
-
   return (
-    <>
-      {/* Primary Floating Navigation Bar - Separated & Icon-Focused */}
-      <nav className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0d1b2a]/95 backdrop-blur-2xl border border-white/15 rounded-full shadow-[0_12px_36px_rgba(0,0,0,0.45)] px-2.5 py-1.5 sm:px-3.5 sm:py-2 flex items-center gap-1 sm:gap-2 max-w-[96vw] sm:max-w-fit">
-        
-        {/* Group 1: Navigation Icons Only (Home, About, Skills, Projects, Contact) */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
+    <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+      <div
+        className={`max-w-7xl mx-auto pointer-events-auto rounded-full px-3 sm:px-4 h-13 sm:h-14 flex items-center justify-between gap-3 transition-all duration-300 ${
+          scrolled
+            ? "bg-white/90 backdrop-blur-xl border border-[#dfdbd0] shadow-[0_10px_30px_-14px_rgba(20,28,47,0.16)]"
+            : "bg-[#f6f4ee]/78 backdrop-blur-md border border-[#e6e2d6]/80"
+        }`}
+      >
+        {/* Brand */}
+        <a href="#home" className="flex items-center gap-2 shrink-0 group">
+          <div className="w-8 h-8 rounded-lg bg-[#141c2f] group-hover:bg-[#2f5df5] text-white text-xs font-extrabold flex items-center justify-center transition-colors">
+            JH
+          </div>
+          <span className="font-extrabold text-sm text-[#141c2f] tracking-tight hidden sm:inline">
+            Joshua Hotama
+          </span>
+        </a>
+
+        {/* Desktop Links */}
+        <nav className="hidden md:flex items-center gap-1" aria-label="Primary">
+          {NAV_LINKS.map((item) => {
+            const active = activeSection === item.id;
             return (
               <a
                 key={item.id}
                 href={`#${item.id}`}
-                title={item.label}
-                className={`p-2 sm:p-2.5 rounded-full transition-all flex items-center justify-center relative group ${
-                  isActive
-                    ? "bg-[#4361ee] text-white shadow-[0_2px_12px_rgba(67,97,238,0.5)]"
-                    : "text-white/60 hover:text-white hover:bg-white/10"
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                  active
+                    ? "bg-[#141c2f] text-white"
+                    : "text-[#526076] hover:text-[#141c2f] hover:bg-[#efece3]"
                 }`}
               >
-                {item.icon}
-                {/* Clean Hover Tooltip */}
-                <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 border border-white/20 text-white text-[10px] font-semibold px-2 py-0.5 rounded shadow-lg whitespace-nowrap hidden sm:block">
-                  {item.label}
-                </span>
+                {item.label}
               </a>
             );
           })}
-        </div>
+        </nav>
 
-        {/* Distinct Visual Separator */}
-        <div className="w-px h-5 sm:h-6 bg-white/20 mx-0.5 sm:mx-1 shrink-0" />
-
-        {/* Group 2: Actions (Search, CV, Quest Journey) */}
-        <div className="flex items-center gap-1 sm:gap-1.5">
-          {/* Quick Search */}
-          {onOpenSearch && (
-            <button
-              onClick={onOpenSearch}
-              className="p-2 sm:p-2.5 rounded-full text-white/60 hover:text-white hover:bg-white/10 transition-all relative group flex items-center justify-center"
-              title="Search Projects (⌘K)"
-            >
-              <Search size={19} />
-              <span className="pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 border border-white/20 text-white text-[10px] font-semibold px-2 py-0.5 rounded shadow-lg whitespace-nowrap hidden sm:block">
-                Search (⌘K)
-              </span>
-            </button>
-          )}
-
-          {/* CV Download */}
-          <a
-            href="/assets/cv/CV_Joshua.pdf"
-            download
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 transition-all text-xs font-semibold"
-            title="Download Joshua's Resume"
+        {/* Actions */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            onClick={onOpenSearch}
+            title="Search (Ctrl/⌘ + K)"
+            aria-label="Open command search"
+            className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-[#efece3]/90 hover:bg-[#e5e0d3] text-[#526076] hover:text-[#141c2f] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <FileText size={16} />
+            <Search size={14} />
+            <span className="hidden lg:inline font-mono text-[10px] text-[#6f7b90]">⌘K</span>
+          </button>
+
+          <button
+            onClick={() => onOpenDocuments?.("cv")}
+            className="h-8 sm:h-9 px-3 rounded-full bg-[#2f5df5] hover:bg-[#2249cc] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
+          >
+            <FileText size={13} />
             <span>CV</span>
-          </a>
+          </button>
 
-          {/* Quest Journey Button - Inline Text, No Wrap, Larger Icon, Solid Tone */}
-          <a
+          <Link
             href="/journey"
-            className="inline-flex items-center gap-2 bg-[#4361ee] hover:bg-[#3451db] text-white px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap shadow-md transition-all border border-white/20 shrink-0"
-            title="Interactive Career Quest Journey"
+            className="hidden sm:inline-flex h-8 sm:h-9 px-3 rounded-full bg-white border border-[#dfdacf] hover:border-[#2f5df5]/50 text-[#141c2f] text-xs font-bold items-center gap-1.5 transition-colors"
           >
-            <Gamepad2 size={20} className="shrink-0 text-white" />
-            <span className="whitespace-nowrap">Quest Journey</span>
-          </a>
+            <Compass size={13} className="text-[#0d9488]" />
+            <span>Quest</span>
+          </Link>
+
+          <button
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle menu"
+            className="md:hidden w-8 h-8 rounded-full flex items-center justify-center text-[#141c2f] hover:bg-[#efece3] cursor-pointer"
+          >
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
         </div>
-      </nav>
-    </>
+      </div>
+
+      {/* Mobile Dropdown */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.18 }}
+            className="md:hidden pointer-events-auto mt-2 mx-auto max-w-sm bg-white/95 backdrop-blur-xl border border-[#e2dfd5] rounded-2xl shadow-xl p-2 flex flex-col gap-1"
+          >
+            {NAV_LINKS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={() => setMobileOpen(false)}
+                className="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#141c2f] hover:bg-[#f2efe6] transition-colors"
+              >
+                {item.label}
+              </a>
+            ))}
+            <div className="h-px bg-[#ece8dc] my-1" />
+            <button
+              onClick={() => {
+                setMobileOpen(false);
+                onOpenDocuments?.("portfolio");
+              }}
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-left text-[#2f5df5] hover:bg-[#f2efe6] transition-colors"
+            >
+              Preview Portfolio Deck
+            </button>
+            <Link
+              href="/journey"
+              onClick={() => setMobileOpen(false)}
+              className="px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0d9488] hover:bg-[#f2efe6] transition-colors flex items-center gap-2"
+            >
+              <Compass size={15} /> Developer Quest
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   );
 }

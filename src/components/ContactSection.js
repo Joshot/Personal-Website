@@ -1,191 +1,162 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Download, FileText, Mail, Copy, Check, ExternalLink, ArrowRight, Send } from "lucide-react";
+import { Copy, Check, Send, Phone, FileText, Layers } from "lucide-react";
+import { profile } from "@/data/profile";
+import {
+  GithubIcon,
+  LinkedinIcon,
+  InstagramIcon,
+  FacebookIcon,
+} from "./SocialIcons";
 
-export default function ContactSection() {
+export default function ContactSection({ onOpenDocuments }) {
   const [copied, setCopied] = useState(false);
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText("joshuahh554@gmail.com");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2200);
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-24 bg-[#0d1b2a] relative overflow-hidden text-white">
-      {/* Background Depth Gradients */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-[#4361ee]/10 rounded-full blur-[140px] pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[350px] h-[350px] bg-indigo-900/15 rounded-full blur-[120px] pointer-events-none" />
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 relative z-10">
-        
-        {/* Section Heading */}
+    <section id="contact" className="py-18 sm:py-24 bg-[#f6f4ee]">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-10 sm:mb-12"
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.45 }}
+          className="bg-white rounded-[2rem] border border-[#e3dfd3] shadow-[0_20px_60px_-32px_rgba(20,28,47,0.16)] p-7 sm:p-12"
         >
-          <span className="inline-flex items-center gap-2 bg-[#4361ee]/20 border border-[#4361ee]/30 text-indigo-300 text-xs font-bold px-3.5 py-1.5 rounded-full uppercase tracking-widest mb-4">
-            Initiate Collaboration
-          </span>
-          <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight mb-4">
-            Ready to Build Something <span className="text-[#4361ee]">Impactful?</span>
-          </h2>
-          <p className="text-white/60 text-xs sm:text-sm leading-relaxed max-w-lg mx-auto">
-            I am currently open to full-time engineering positions, contract roles, and impactful web development projects. Let&apos;s connect directly.
-          </p>
-        </motion.div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#2f5df5] mb-2">
+                Get in touch
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#141c2f] tracking-tight leading-tight">
+                Let&apos;s build something useful together.
+              </h2>
+              <p className="text-sm text-[#526076] mt-3 max-w-md leading-relaxed">
+                Open to collaborating on web products, internal tools, and freelance builds.
+              </p>
 
-        {/* Interactive Direct Email & Contact Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="bg-white/5 border border-white/10 rounded-3xl p-5 sm:p-8 backdrop-blur-xl mb-8 sm:mb-10 text-center"
-        >
-          <div className="max-w-md mx-auto space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#4361ee]/20 text-[#4361ee] flex items-center justify-center mx-auto">
-              <Mail size={24} />
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <a
+                  href={`mailto:${profile.email}?subject=Project%20or%20Role%20Inquiry`}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#141c2f] hover:bg-[#2f5df5] text-white text-xs sm:text-sm font-bold transition-colors"
+                >
+                  <Send size={14} /> Send Email
+                </a>
+                <button
+                  onClick={handleCopyEmail}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#f6f4ee] hover:bg-[#ebe7dc] text-[#141c2f] border border-[#dfdacf] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={14} className="text-emerald-600" /> Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={14} /> {profile.email}
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#526076]">
+                <a
+                  href={profile.phoneHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-[#2f5df5] font-medium transition-colors"
+                >
+                  <Phone size={13} className="text-[#0d9488]" />
+                  {profile.phone}
+                </a>
+                <div className="flex items-center gap-2">
+                  <a
+                    href={profile.socials.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="GitHub"
+                    className="w-8 h-8 rounded-full bg-[#f6f4ee] hover:bg-[#141c2f] text-[#425066] hover:text-white flex items-center justify-center transition-colors"
+                  >
+                    <GithubIcon className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={profile.socials.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="LinkedIn"
+                    className="w-8 h-8 rounded-full bg-[#f6f4ee] hover:bg-[#0a66c2] text-[#425066] hover:text-white flex items-center justify-center transition-colors"
+                  >
+                    <LinkedinIcon className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={profile.socials.instagram}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Instagram"
+                    className="w-8 h-8 rounded-full bg-[#f6f4ee] hover:bg-[#e1306c] text-[#425066] hover:text-white flex items-center justify-center transition-colors"
+                  >
+                    <InstagramIcon className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={profile.socials.facebook}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Facebook"
+                    className="w-8 h-8 rounded-full bg-[#f6f4ee] hover:bg-[#1877f2] text-[#425066] hover:text-white flex items-center justify-center transition-colors"
+                  >
+                    <FacebookIcon className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
             </div>
 
-            <p className="text-xs text-white/50 uppercase tracking-wider font-bold">Primary Direct Contact</p>
-            
-            <div className="text-lg sm:text-2xl font-black text-white font-mono tracking-tight select-all break-all sm:break-normal px-2">
-              joshuahh554@gmail.com
-            </div>
-
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 pt-2">
+            {/* Direct Document Cards */}
+            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
               <button
-                onClick={handleCopyEmail}
-                className="w-full sm:w-auto bg-white text-[#0d1b2a] hover:bg-slate-100 px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md cursor-pointer"
+                onClick={() => onOpenDocuments?.("cv")}
+                className="group p-5 rounded-2xl bg-[#f9f8f4] hover:bg-[#eff3ff] border border-[#e6e2d6] hover:border-[#2f5df5]/40 text-left flex items-center gap-3.5 transition-all cursor-pointer"
               >
-                {copied ? <Check size={15} className="text-emerald-600" /> : <Copy size={15} />}
-                {copied ? "Email Copied to Clipboard!" : "Copy Email Address"}
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#e3dfd4] text-[#2f5df5] flex items-center justify-center shrink-0">
+                  <FileText size={20} />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-[#141c2f] group-hover:text-[#2f5df5] transition-colors">
+                    CV / Resume
+                  </p>
+                  <p className="text-xs text-[#647187] truncate">
+                    Preview &amp; download · {profile.documents.cv.sizeLabel}
+                  </p>
+                </div>
               </button>
 
-              <a
-                href="mailto:joshuahh554@gmail.com?subject=Job%20Opportunity%20/%20Project%20Inquiry%20-%20Joshua%20Hotama"
-                className="w-full sm:w-auto bg-[#4361ee] hover:bg-[#3451db] text-white px-5 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-[#4361ee]/30"
+              <button
+                onClick={() => onOpenDocuments?.("portfolio")}
+                className="group p-5 rounded-2xl bg-[#f9f8f4] hover:bg-[#fff1f2] border border-[#e6e2d6] hover:border-[#f04e5e]/40 text-left flex items-center gap-3.5 transition-all cursor-pointer"
               >
-                <Send size={15} /> Open Mail Client
-              </a>
+                <div className="w-11 h-11 rounded-xl bg-white border border-[#e3dfd4] text-[#f04e5e] flex items-center justify-center shrink-0">
+                  <Layers size={20} />
+                </div>
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-[#141c2f] group-hover:text-[#f04e5e] transition-colors">
+                    Portfolio Deck
+                  </p>
+                  <p className="text-xs text-[#647187] truncate">
+                    Preview &amp; download · {profile.documents.portfolio.sizeLabel}
+                  </p>
+                </div>
+              </button>
             </div>
           </div>
         </motion.div>
-
-        {/* 3 Core Asset Cards */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-10 sm:mb-12"
-        >
-          {/* CV Download */}
-          <a
-            href="/assets/cv/CV_Joshua.pdf"
-            download
-            className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-[#4361ee]/50 rounded-2xl p-5 sm:p-6 flex flex-col items-center gap-2.5 text-center transition-all duration-300"
-          >
-            <div className="w-11 h-11 bg-[#4361ee]/20 text-[#4361ee] rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
-              <Download size={20} />
-            </div>
-            <div>
-              <p className="text-white font-bold text-xs sm:text-sm">Download Official CV</p>
-              <p className="text-white/40 text-[11px] mt-0.5">Resume &amp; Work History (PDF)</p>
-            </div>
-          </a>
-
-          {/* Portfolio PDF */}
-          <a
-            href="/assets/portofolio/PORTOFOLIO JOSSS.pdf"
-            download
-            className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-pink-500/50 rounded-2xl p-5 sm:p-6 flex flex-col items-center gap-2.5 text-center transition-all duration-300"
-          >
-            <div className="w-11 h-11 bg-pink-500/20 text-pink-400 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
-              <FileText size={20} />
-            </div>
-            <div>
-              <p className="text-white font-bold text-xs sm:text-sm">Portfolio PDF Deck</p>
-              <p className="text-white/40 text-[11px] mt-0.5">Projects &amp; Design Case Studies</p>
-            </div>
-          </a>
-
-          {/* LinkedIn Network */}
-          <a
-            href="https://www.linkedin.com/in/joshuahotama/"
-            target="_blank"
-            rel="noreferrer"
-            className="group bg-white/5 hover:bg-white/10 border border-white/10 hover:border-blue-400/50 rounded-2xl p-5 sm:p-6 flex flex-col items-center gap-2.5 text-center transition-all duration-300"
-          >
-            <div className="w-11 h-11 bg-blue-500/20 text-blue-400 rounded-xl flex items-center justify-center text-xl group-hover:scale-110 transition-transform">
-              <i className="bx bxl-linkedin text-2xl" />
-            </div>
-            <div>
-              <p className="text-white font-bold text-xs sm:text-sm">LinkedIn Profile</p>
-              <p className="text-white/40 text-[11px] mt-0.5">Professional Network</p>
-            </div>
-          </a>
-        </motion.div>
-
-        {/* Social Network Hub */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, delay: 0.3 }}
-          className="text-center"
-        >
-          <div className="flex items-center gap-4 mb-6">
-            <div className="flex-1 h-px bg-white/10" />
-            <p className="text-white/30 text-xs uppercase tracking-widest font-mono">Connect Across Platforms</p>
-            <div className="flex-1 h-px bg-white/10" />
-          </div>
-
-          <div className="flex justify-center gap-3">
-            <a
-              href="https://github.com/Joshot"
-              target="_blank"
-              rel="noreferrer"
-              title="GitHub"
-              className="w-11 h-11 bg-white/5 hover:bg-[#4361ee] border border-white/10 hover:border-[#4361ee] rounded-full flex items-center justify-center text-white/50 hover:text-white hover:scale-110 transition-all duration-300"
-            >
-              <i className="bi bi-github text-sm" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/joshuahotama/"
-              target="_blank"
-              rel="noreferrer"
-              title="LinkedIn"
-              className="w-11 h-11 bg-white/5 hover:bg-[#4361ee] border border-white/10 hover:border-[#4361ee] rounded-full flex items-center justify-center text-white/50 hover:text-white hover:scale-110 transition-all duration-300"
-            >
-              <i className="bi bi-linkedin text-sm" />
-            </a>
-            <a
-              href="https://www.instagram.com/joshuahotama/"
-              target="_blank"
-              rel="noreferrer"
-              title="Instagram"
-              className="w-11 h-11 bg-white/5 hover:bg-[#4361ee] border border-white/10 hover:border-[#4361ee] rounded-full flex items-center justify-center text-white/50 hover:text-white hover:scale-110 transition-all duration-300"
-            >
-              <i className="bi bi-instagram text-sm" />
-            </a>
-            <a
-              href="https://www.facebook.com/joshua.hotama/"
-              target="_blank"
-              rel="noreferrer"
-              title="Facebook"
-              className="w-11 h-11 bg-white/5 hover:bg-[#4361ee] border border-white/10 hover:border-[#4361ee] rounded-full flex items-center justify-center text-white/50 hover:text-white hover:scale-110 transition-all duration-300"
-            >
-              <i className="bi bi-facebook text-sm" />
-            </a>
-          </div>
-        </motion.div>
-
       </div>
     </section>
   );

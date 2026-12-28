@@ -1,36 +1,71 @@
+export const skillCategories = [
+  {
+    id: "frontend",
+    label: "Frontend",
+    accent: "text-blue-600 bg-blue-50 border-blue-200/70",
+    items: [
+      "HTML5",
+      "CSS3",
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Tailwind CSS",
+      "Bootstrap",
+      "jQuery",
+      "Kotlin",
+    ],
+  },
+  {
+    id: "backend",
+    label: "Backend & Data",
+    accent: "text-teal-700 bg-teal-50 border-teal-200/70",
+    items: [
+      "Node.js",
+      "Express.js",
+      "Laravel",
+      "PHP",
+      ".NET / C#",
+      "Java",
+      "Python",
+      "MySQL",
+      "PostgreSQL",
+      "MongoDB",
+      "Supabase",
+      "SQL Server",
+    ],
+  },
+  {
+    id: "design",
+    label: "Design & Tools",
+    accent: "text-rose-600 bg-rose-50 border-rose-200/70",
+    items: [
+      "Figma",
+      "Canva",
+      "Git",
+      "Jira",
+      "Notion",
+      "Android Studio",
+      "MS Office",
+    ],
+  },
+  {
+    id: "workflow",
+    label: "Engineering",
+    accent: "text-amber-700 bg-amber-50 border-amber-200/70",
+    items: [
+      "RESTful API",
+      "MERN Stack",
+      "ERP Systems",
+      "Agile / Scrum",
+      "Wireframing",
+      "Debugging",
+    ],
+  },
+];
+
 export const skills = {
-  tech: [
-    { name: "HTML5", icon: "bxl-html5" },
-    { name: "CSS3", icon: "bxl-css3" },
-    { name: "JavaScript", icon: "bxl-javascript" },
-    { name: "PHP", icon: "bxl-php" },
-    { name: "React", icon: "bxl-react" },
-    { name: "Next.js", icon: "svg-nextjs" }, // custom svg handling
-    { name: "jQuery", icon: "bxl-jquery" },
-    { name: "MySQL", icon: "bx-data" },
-    { name: "MongoDB", icon: "bx-data" },
-    { name: "Supabase", icon: "bx-data" }, // newly added per user request
-    { name: "Java", icon: "bxl-java" },
-    { name: "Python", icon: "bxl-python" },
-    { name: "C#", icon: "bx-code-alt" },
-    { name: "Kotlin", icon: "bxl-android" },
-    { name: ".NET", icon: "bx-code-alt" },
-    { name: "MS Office", icon: "bxl-microsoft" },
-    { name: "ERP", icon: "bx-sitemap" },
-    { name: "MERN", icon: "bxl-react" }
-  ],
-  design: [
-    { name: "Figma", icon: "bxl-figma" },
-    { name: "Canva", icon: "bxs-paint" },
-    { name: "Tailwind", icon: "bxl-tailwind-css" },
-    { name: "Bootstrap", icon: "bxl-bootstrap" }
-  ],
-  soft: [
-    { name: "Leadership", icon: "bx-crown" },
-    { name: "Communication", icon: "bx-conversation" },
-    { name: "Notion", icon: "svg-notion" }, // custom svg handling
-    { name: "Problem Solving", icon: "bx-bulb" },
-    { name: "Time Mgmt", icon: "bx-time-five" },
-    { name: "Teamwork", icon: "bx-group" }
-  ]
+  tech: skillCategories[0].items.concat(skillCategories[1].items).map((name) => ({ name })),
+  design: ["Figma", "Canva", "Tailwind CSS", "Bootstrap"].map((name) => ({ name })),
+  soft: ["Agile / Scrum", "Leadership", "Communication", "Problem Solving", "Teamwork", "Notion"].map((name) => ({ name })),
 };

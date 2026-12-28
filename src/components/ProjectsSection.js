@@ -1,161 +1,155 @@
 "use client";
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { Search, LayoutGrid, List, Eye, ArrowUpRight, Layers } from "lucide-react";
 import SectionHeading from "./SectionHeading";
 import ProjectCard from "./ProjectCard";
 import ProjectPreviewModal from "./ProjectPreviewModal";
 import { projects } from "@/data/projects";
-import { Search, LayoutGrid, List, Sparkles, ExternalLink, Eye, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
-export default function ProjectsSection() {
+export default function ProjectsSection({ onOpenDocuments }) {
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState("grid"); // 'grid' | 'list'
+  const [viewMode, setViewMode] = useState("grid");
   const [preview, setPreview] = useState(null);
 
   const categories = [
-    { id: "all", label: "All Projects" },
-    { id: "web", label: "Web Applications" },
-    { id: "fullstack", label: "Full Stack Systems" },
-    { id: "game", label: "Games & Simulations" },
-    { id: "design", label: "UI/UX Prototypes" },
+    { id: "all", label: "All" },
+    { id: "web", label: "Web Apps" },
+    { id: "fullstack", label: "Full Stack" },
+    { id: "game", label: "Games" },
+    { id: "design", label: "UI/UX" },
   ];
 
   const filteredProjects = useMemo(() => {
+    const q = searchQuery.toLowerCase().trim();
     return projects.filter((p) => {
-      const matchesCategory = filter === "all" || p.category === filter;
-      const q = searchQuery.toLowerCase().trim();
+      const matchesCat = filter === "all" || p.category === filter;
       const matchesSearch =
         !q ||
         p.title.toLowerCase().includes(q) ||
         p.description.toLowerCase().includes(q) ||
         p.categoryLabel.toLowerCase().includes(q) ||
         p.tags.some((t) => t.name.toLowerCase().includes(q));
-      return matchesCategory && matchesSearch;
+      return matchesCat && matchesSearch;
     });
   }, [filter, searchQuery]);
 
-  const getCategoryCount = (catId) => {
-    if (catId === "all") return projects.length;
-    return projects.filter((p) => p.category === catId).length;
-  };
+  const countFor = (id) =>
+    id === "all" ? projects.length : projects.filter((p) => p.category === id).length;
 
   return (
-    <section id="work" className="py-20 sm:py-24 bg-slate-50/70 relative overflow-hidden">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <SectionHeading subtitle="Production Portfolio" title="Featured Systems & Projects" />
+    <section id="work" className="py-18 sm:py-24 bg-white border-y border-[#e8e4da]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-2">
+          <SectionHeading
+            eyebrow="Selected Work"
+            title={`Projects (${projects.length})`}
+            description="Shipped web platforms, dashboards, mini-games, and Figma prototypes."
+          />
 
-        {/* Section context description */}
-        <p className="text-center text-slate-600 text-sm max-w-xl mx-auto -mt-6 mb-10">
-          A showcase of 20+ web applications, backend systems, interactive games, and Figma prototypes built with modern engineering standards.
-        </p>
+          <button
+            onClick={() => onOpenDocuments?.("portfolio")}
+            className="self-start sm:self-center mb-6 sm:mb-10 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#f6f4ee] hover:bg-[#141c2f] text-[#141c2f] hover:text-white border border-[#dfdbd0] text-xs font-bold transition-colors shrink-0 cursor-pointer"
+          >
+            <Layers size={14} className="text-[#f04e5e]" />
+            Portfolio PDF Deck
+          </button>
+        </div>
 
-        {/* Interactive Controls Bar: Search, Category Filters, View Switcher */}
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-sm mb-8 space-y-4">
-          <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-            {/* Search Bar */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={17} />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by project name, tech (e.g. Next.js, MySQL, AI)..."
-                className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-[#0d1b2a] focus:outline-none focus:border-[#4361ee] focus:bg-white transition-all placeholder:text-slate-400"
-              />
-              {searchQuery && (
-                <button
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
-                >
-                  Clear
-                </button>
-              )}
-            </div>
-
-            {/* View Mode Switcher */}
-            <div className="flex items-center justify-between md:justify-end gap-3">
-              <span className="text-xs text-slate-500 font-medium">
-                Showing <strong className="text-[#0d1b2a]">{filteredProjects.length}</strong> of {projects.length}
-              </span>
-              <div className="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/60">
-                <button
-                  onClick={() => setViewMode("grid")}
-                  className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
-                    viewMode === "grid"
-                      ? "bg-white text-[#4361ee] shadow-sm"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                  title="Grid View"
-                >
-                  <LayoutGrid size={15} />
-                  <span className="hidden sm:inline">Grid</span>
-                </button>
-                <button
-                  onClick={() => setViewMode("list")}
-                  className={`p-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
-                    viewMode === "list"
-                      ? "bg-white text-[#4361ee] shadow-sm"
-                      : "text-slate-500 hover:text-slate-800"
-                  }`}
-                  title="Engineering Table View"
-                >
-                  <List size={15} />
-                  <span className="hidden sm:inline">Architecture List</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none pt-1">
+        {/* Filter & Search Bar */}
+        <div className="bg-[#f9f8f4] p-3 sm:p-4 rounded-2xl border border-[#e7e3d8] mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          {/* Categories */}
+          <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-0.5 lg:pb-0">
             {categories.map((cat) => {
-              const isActive = filter === cat.id;
-              const count = getCategoryCount(cat.id);
+              const active = filter === cat.id;
               return (
                 <button
                   key={cat.id}
                   onClick={() => setFilter(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer border ${
-                    isActive
-                      ? "bg-[#4361ee] text-white border-[#4361ee] shadow-sm shadow-[#4361ee]/25"
-                      : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100 hover:text-slate-900"
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 transition-all cursor-pointer ${
+                    active
+                      ? "bg-[#141c2f] text-white"
+                      : "bg-white text-[#526076] border border-[#e4e0d5] hover:text-[#141c2f]"
                   }`}
                 >
                   <span>{cat.label}</span>
                   <span
-                    className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      isActive ? "bg-white/20 text-white" : "bg-slate-200/70 text-slate-500"
+                    className={`font-mono text-[10px] ${
+                      active ? "text-white/70" : "text-[#8390a5]"
                     }`}
                   >
-                    {count}
+                    {countFor(cat.id)}
                   </span>
                 </button>
               );
             })}
           </div>
+
+          {/* Search + View Toggle */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1 lg:w-64">
+              <Search
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8390a5]"
+              />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Filter by title or stack…"
+                className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#e2dfd5] rounded-full text-xs text-[#141c2f] placeholder:text-[#8390a5] focus:outline-none focus:border-[#2f5df5]"
+              />
+            </div>
+
+            <div className="flex items-center bg-white border border-[#e2dfd5] p-0.5 rounded-full shrink-0">
+              <button
+                onClick={() => setViewMode("grid")}
+                title="Grid view"
+                aria-label="Grid view"
+                className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+                  viewMode === "grid"
+                    ? "bg-[#141c2f] text-white"
+                    : "text-[#647187] hover:text-[#141c2f]"
+                }`}
+              >
+                <LayoutGrid size={14} />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                title="List view"
+                aria-label="List view"
+                className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+                  viewMode === "list"
+                    ? "bg-[#141c2f] text-white"
+                    : "text-[#647187] hover:text-[#141c2f]"
+                }`}
+              >
+                <List size={14} />
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* Empty state */}
-        {filteredProjects.length === 0 && (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center my-6">
-            <p className="text-slate-800 font-bold text-base mb-1">No matching projects found</p>
-            <p className="text-slate-500 text-xs mb-4">Try clearing the search query or selecting another category.</p>
+        {/* Empty State */}
+        {filteredProjects.length === 0 ? (
+          <div className="p-12 rounded-2xl bg-[#f9f8f4] border border-[#e7e3d8] text-center">
+            <p className="font-bold text-[#141c2f] text-sm">No matching projects</p>
             <button
               onClick={() => {
                 setFilter("all");
                 setSearchQuery("");
               }}
-              className="bg-[#4361ee] text-white text-xs font-bold px-4 py-2 rounded-xl hover:bg-[#3451db] transition-colors"
+              className="mt-3 px-4 py-2 rounded-full bg-[#2f5df5] text-white text-xs font-bold cursor-pointer"
             >
-              Reset Filters
+              Reset filters
             </button>
           </div>
-        )}
-
-        {/* View Mode: GRID */}
-        {viewMode === "grid" ? (
-          <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ) : viewMode === "grid" ? (
+          <motion.div
+            layout
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
+          >
             <AnimatePresence>
               {filteredProjects.map((project) => (
                 <ProjectCard
@@ -167,62 +161,59 @@ export default function ProjectsSection() {
             </AnimatePresence>
           </motion.div>
         ) : (
-          /* View Mode: ARCHITECTURE LIST (Senior Tech Lead favored format) */
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div className="rounded-2xl border border-[#e5e1d5] bg-white overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-semibold">
+                  <tr className="bg-[#f9f8f4] border-b border-[#e5e1d5] text-[#647187] uppercase tracking-wider font-bold">
                     <th className="py-3.5 px-5">Project</th>
-                    <th className="py-3.5 px-4">Category</th>
-                    <th className="py-3.5 px-4">Core Stacks</th>
-                    <th className="py-3.5 px-4 hidden md:table-cell">Architectural Highlights</th>
-                    <th className="py-3.5 px-5 text-right">Actions</th>
+                    <th className="py-3.5 px-4">Type</th>
+                    <th className="py-3.5 px-4">Stack</th>
+                    <th className="py-3.5 px-4 hidden md:table-cell">Summary</th>
+                    <th className="py-3.5 px-5 text-right">Link</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#f0ece1]">
                   {filteredProjects.map((project) => (
-                    <tr key={project.id} className="hover:bg-slate-50/80 transition-colors group">
-                      <td className="py-3.5 px-5 font-bold text-[#0d1b2a]">
-                        <div className="flex items-center gap-2.5">
-                          <div className="w-2 h-2 rounded-full bg-[#4361ee]" />
-                          <span className="group-hover:text-[#4361ee] transition-colors">{project.title}</span>
-                        </div>
+                    <tr key={project.id} className="hover:bg-[#faf8f2] transition-colors">
+                      <td className="py-3.5 px-5 font-bold text-[#141c2f]">
+                        {project.title}
                       </td>
-                      <td className="py-3.5 px-4">
-                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                          {project.categoryLabel}
-                        </span>
+                      <td className="py-3.5 px-4 text-[#526076] whitespace-nowrap">
+                        {project.categoryLabel}
                       </td>
                       <td className="py-3.5 px-4">
                         <div className="flex flex-wrap gap-1">
                           {project.tags.map((t) => (
-                            <span key={t.name} className="text-[10px] bg-blue-50 text-[#4361ee] px-2 py-0.5 rounded font-mono font-medium">
+                            <span
+                              key={t.name}
+                              className="text-[10px] font-mono bg-[#f6f4ee] text-[#425066] px-2 py-0.5 rounded border border-[#e6e2d6]"
+                            >
                               {t.name}
                             </span>
                           ))}
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-slate-500 max-w-xs truncate hidden md:table-cell">
+                      <td className="py-3.5 px-4 text-[#526076] max-w-xs truncate hidden md:table-cell">
                         {project.description}
                       </td>
                       <td className="py-3.5 px-5 text-right">
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="inline-flex items-center gap-1.5">
                           {project.category !== "design" && (
                             <button
                               onClick={() => setPreview(project)}
-                              className="text-[#4361ee] hover:bg-[#4361ee]/10 font-bold px-2.5 py-1 rounded-lg text-xs transition-colors flex items-center gap-1"
+                              className="px-2.5 py-1 rounded-full bg-[#eff3ff] text-[#2f5df5] font-bold flex items-center gap-1 cursor-pointer"
                             >
-                              <Eye size={13} /> Preview
+                              <Eye size={12} /> Preview
                             </button>
                           )}
                           <a
                             href={project.link}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-slate-700 hover:text-[#4361ee] font-bold px-2.5 py-1 rounded-lg text-xs transition-colors flex items-center gap-1 bg-slate-100 hover:bg-slate-200"
+                            className="px-2.5 py-1 rounded-full bg-[#f2efe6] text-[#141c2f] font-bold flex items-center gap-1 hover:bg-[#e7e2d5]"
                           >
-                            <ArrowUpRight size={13} /> Visit
+                            <ArrowUpRight size={12} /> Open
                           </a>
                         </div>
                       </td>
@@ -235,7 +226,6 @@ export default function ProjectsSection() {
         )}
       </div>
 
-      {/* Interactive Modal */}
       <ProjectPreviewModal
         isOpen={!!preview}
         onClose={() => setPreview(null)}

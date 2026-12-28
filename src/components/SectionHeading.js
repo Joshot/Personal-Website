@@ -1,22 +1,28 @@
 "use client";
 import { motion } from "framer-motion";
 
-export default function SectionHeading({ subtitle, title }) {
+export default function SectionHeading({ eyebrow, title, description }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5 }}
-      className="text-center mb-14"
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.45 }}
+      className="mb-10 sm:mb-12"
     >
-      <span className="bg-[#4361ee]/10 text-[#4361ee] text-xs font-semibold px-4 py-1 rounded-full uppercase tracking-widest">
-        {subtitle}
-      </span>
-      <h2 className="text-3xl lg:text-4xl font-black text-[#0d1b2a] mt-3 mb-3">
+      {eyebrow && (
+        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#2f5df5] mb-2">
+          {eyebrow}
+        </p>
+      )}
+      <h2 className="text-2xl sm:text-4xl font-extrabold text-[#141c2f] tracking-tight leading-tight">
         {title}
       </h2>
-      <div className="w-12 h-1 bg-[#4361ee] rounded-full mx-auto" />
+      {description && (
+        <p className="text-sm sm:text-base text-[#526076] mt-2.5 max-w-xl leading-relaxed">
+          {description}
+        </p>
+      )}
     </motion.div>
   );
 }

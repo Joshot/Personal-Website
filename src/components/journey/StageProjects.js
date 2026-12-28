@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 export default function StageProjects() {
-  const showcaseProjects = projects.slice(0, 5); // Limit to top 5 for the showcase
+  const showcaseProjects = projects.filter((p) => p.image?.startsWith("/")).slice(0, 5);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const next = () => setCurrentIndex((prev) => (prev + 1) % showcaseProjects.length);
@@ -36,7 +36,7 @@ export default function StageProjects() {
             Explore the Work
           </motion.h2>
           <motion.p variants={textVariants} className="text-gray-500 text-lg max-w-2xl mx-auto">
-            A selection of 20+ projects across web applications, dashboards, full-stack systems, games, and UI/UX designs.
+            A selection of {projects.length} projects across web apps, dashboards, full-stack systems, games, and UI/UX designs.
           </motion.p>
         </motion.div>
 
@@ -91,7 +91,7 @@ export default function StageProjects() {
                         <a 
                           href={project.link} target="_blank" rel="noreferrer"
                           data-cursor="Open Project"
-                          className="bg-[#4361ee] text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#0d1b2a] transition-colors shadow-lg"
+                          className="bg-[#2f5df5] text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#141c2f] transition-colors shadow-sm"
                         >
                           <ExternalLink size={14} /> View Live
                         </a>
@@ -129,8 +129,8 @@ export default function StageProjects() {
         </div>
 
         <div className="mt-28 text-center">
-          <Link href="/#work" className="inline-flex items-center gap-2 text-[#4361ee] font-bold text-sm hover:underline" data-cursor="Go Home">
-            View All 20+ Projects <ChevronRight size={16} />
+          <Link href="/#work" className="inline-flex items-center gap-2 text-[#2f5df5] font-bold text-sm hover:underline" data-cursor="Go Home">
+            View All {projects.length} Projects <ChevronRight size={16} />
           </Link>
         </div>
       </div>

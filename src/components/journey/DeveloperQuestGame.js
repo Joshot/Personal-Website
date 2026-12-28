@@ -58,24 +58,24 @@ export default function DeveloperQuestGame() {
     {
       id: 4,
       level: "Level 4",
-      title: "The 20+ Production Systems Launchpad",
-      icon: <Rocket className="text-[#4361ee]" size={18} />,
+      title: "Production Launchpad",
+      icon: <Rocket className="text-[#2f5df5]" size={18} />,
       points: 500,
-      description: "You are preparing to deploy 20+ full-stack applications. What verification steps ensure zero downtime?",
+      description: "You are preparing to deploy full-stack applications. What verification steps ensure zero downtime?",
       options: [
-        { id: "A", text: "Run automated linting, test production compilation, and deploy on resilient cloud nodes.", correct: true, note: "Mission Accomplished! All 20+ web applications deployed and running reliably." },
-        { id: "B", text: "Push unverified code directly to main production on Friday night without testing.", correct: false, note: "Classic developer pitfall leading to broken production builds." },
+        { id: "A", text: "Run linting, verify the production build, and deploy cleanly.", correct: true, note: "Verified! Every build ships linted and tested." },
+        { id: "B", text: "Push untested code straight to production on Friday night.", correct: false, note: "Classic pitfall leading to broken builds." },
       ]
     },
     {
       id: 5,
       level: "Boss Level",
-      title: "UMN 2025 Graduation & Capstone Mastery",
-      icon: <GraduationCap className="text-[#4361ee]" size={18} />,
+      title: "Ready to Build Together",
+      icon: <GraduationCap className="text-[#2f5df5]" size={18} />,
       points: 600,
-      description: "Universitas Multimedia Nusantara milestone reached: Is Joshua Hotama ready to engineer value on your engineering team?",
+      description: "UMN B.IT graduate (GPA 3.59) currently shipping software at PT. Eagle Indo Pharma. Ready to collaborate?",
       options: [
-        { id: "A", text: "Yes! Equipped with 20+ projects, solid CS foundation, full-stack tech stacks, and ready to contribute.", correct: true, note: "Quest Complete! Full Stack Engineer & UMN Bachelor Graduate Verified!" },
+        { id: "A", text: "Yes! Solid full-stack experience, clean UI craft, and production habits.", correct: true, note: "Quest Complete!" },
       ]
     }
   ];
@@ -114,94 +114,84 @@ export default function DeveloperQuestGame() {
     : "Junior Software Engineer";
 
   return (
-    <div className="w-full bg-[#0d1b2a] text-white py-12 sm:py-16 px-4 sm:px-6 relative overflow-hidden border-t border-b border-white/10">
-      
-      {/* Subtle Ambient Background - Clean & Non-Alay */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[250px] bg-[#4361ee]/10 rounded-full blur-[100px] pointer-events-none" />
+    <div className="w-full bg-[#f6f4ee] text-[#141c2f] py-12 sm:py-16 px-4 sm:px-6 relative overflow-hidden border-y border-[#e5e1d5]">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[250px] bg-[#2f5df5]/[0.06] rounded-full blur-[100px] pointer-events-none" />
 
-      {/* Floating XP Toast */}
       <AnimatePresence>
         {showToast && (
           <motion.div
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
-            className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-[#4361ee] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 border border-white/20"
+            className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] bg-[#141c2f] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2"
           >
-            <Zap size={16} className="text-white" />
+            <Zap size={15} className="text-[#fbbf24]" />
             <span>{showToast}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="max-w-4xl mx-auto relative z-10">
-        
-        {/* Top Navigation Bar */}
         <div className="flex items-center justify-between gap-3 mb-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-white/70 hover:text-white bg-white/10 hover:bg-white/15 px-3.5 py-1.5 rounded-xl transition-all border border-white/10"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#141c2f] hover:text-[#2f5df5] bg-white px-3.5 py-2 rounded-full border border-[#dfdbd0] transition-colors"
           >
-            <ArrowLeft size={14} /> Back to Portfolio
+            <ArrowLeft size={14} /> Back to Studio
           </Link>
 
           <button
             onClick={resetGame}
-            className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-xl transition-all border border-white/10"
-            title="Reset quest progress"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#526076] hover:text-[#141c2f] bg-white px-3.5 py-2 rounded-full border border-[#dfdbd0] transition-colors cursor-pointer"
           >
-            <RotateCcw size={13} /> Reset Progress
+            <RotateCcw size={13} /> Reset
           </button>
         </div>
 
-        {/* Player HUD Dashboard */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl mb-8">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+        {/* Player HUD */}
+        <div className="bg-white border border-[#e3dfd4] rounded-3xl p-5 sm:p-7 shadow-sm mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#ece8dc]">
             <div className="flex items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-[#4361ee] flex items-center justify-center text-white shrink-0 shadow-md">
+              <div className="w-12 h-12 rounded-2xl bg-[#2f5df5] flex items-center justify-center text-white shrink-0">
                 <Gamepad2 size={24} />
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#4361ee] uppercase tracking-wider">Player 1</span>
-                  <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold border border-emerald-500/30">
-                    Active Session
-                  </span>
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-white">Joshua Hotama</h3>
-                <p className="text-white/60 text-xs font-medium">{currentLevelLabel}</p>
+                <span className="text-[11px] font-bold text-[#2f5df5] uppercase tracking-wider">Player 1</span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-[#141c2f]">Joshua Hotama</h3>
+                <p className="text-[#526076] text-xs font-medium">{currentLevelLabel}</p>
               </div>
             </div>
 
-            {/* XP Counter */}
             <div className="text-left sm:text-right">
-              <div className="inline-flex items-center gap-1.5 text-white font-mono font-bold text-lg sm:text-2xl">
-                <Zap size={18} className="text-[#4361ee]" /> {xp.toLocaleString()} <span className="text-xs text-white/50 font-sans">/ 2,700 XP</span>
+              <div className="inline-flex items-center gap-1.5 text-[#141c2f] font-mono font-bold text-lg sm:text-2xl">
+                <Zap size={18} className="text-[#e5930b]" /> {xp.toLocaleString()}{" "}
+                <span className="text-xs text-[#647187] font-sans">/ 2,700 XP</span>
               </div>
-              <p className="text-[11px] text-white/50 mt-0.5">Missions Cleared: {completedQuests.length} of {quests.length}</p>
+              <p className="text-[11px] text-[#647187] mt-0.5">
+                Cleared: {completedQuests.length} of {quests.length}
+              </p>
             </div>
           </div>
 
-          {/* XP Progress Bar - Solid Color, No Alay Gradient */}
           <div className="pt-4">
-            <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5">
+            <div className="w-full h-2.5 bg-[#efece3] rounded-full overflow-hidden">
               <motion.div
                 initial={{ width: "18%" }}
                 animate={{ width: `${Math.min(100, (xp / 2700) * 100)}%` }}
                 transition={{ duration: 0.4 }}
-                className="h-full bg-[#4361ee] rounded-full"
+                className="h-full bg-[#2f5df5] rounded-full"
               />
             </div>
-            <div className="flex items-center justify-between text-[10px] text-white/50 mt-2 font-mono">
-              <span>UMN Academic CS Base</span>
-              <span>20+ Projects</span>
-              <span>Class of 2025 Graduate</span>
+            <div className="flex items-center justify-between text-[10px] text-[#647187] mt-2 font-mono">
+              <span>UMN B.IT</span>
+              <span>18 Shipped Projects</span>
+              <span>GPA 3.59</span>
             </div>
           </div>
         </div>
 
-        {/* Quest Level Tabs */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-6 scrollbar-none">
+        {/* Quest Tabs */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-6 scrollbar-none">
           {quests.map((q) => {
             const isDone = completedQuests.includes(q.id);
             const isCurrent = activeQuest === q.id;
@@ -209,22 +199,22 @@ export default function DeveloperQuestGame() {
               <button
                 key={q.id}
                 onClick={() => setActiveQuest(q.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
+                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all border cursor-pointer ${
                   isCurrent
-                    ? "bg-[#4361ee] text-white border-[#4361ee] shadow-sm"
+                    ? "bg-[#141c2f] text-white border-[#141c2f]"
                     : isDone
-                    ? "bg-emerald-950/40 text-emerald-300 border-emerald-500/40"
-                    : "bg-slate-900 text-white/60 border-slate-800 hover:bg-slate-800 hover:text-white"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-white text-[#526076] border-[#e2dfd5] hover:text-[#141c2f]"
                 }`}
               >
-                {isDone ? <Check size={14} className="text-emerald-400" /> : q.icon}
+                {isDone ? <Check size={14} className="text-emerald-600" /> : q.icon}
                 <span>{q.level}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Active Quest Mission Card */}
+        {/* Active Mission */}
         {quests
           .filter((q) => q.id === activeQuest)
           .map((quest) => {
@@ -236,51 +226,51 @@ export default function DeveloperQuestGame() {
                 key={quest.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-                className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-xl mb-8"
+                transition={{ duration: 0.22 }}
+                className="bg-white border border-[#e3dfd4] rounded-3xl p-5 sm:p-8 shadow-sm mb-6"
               >
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div>
-                    <span className="text-xs font-bold text-[#4361ee] uppercase tracking-wider">
-                      Mission Briefing · {quest.level}
+                    <span className="text-[11px] font-bold text-[#2f5df5] uppercase tracking-wider">
+                      {quest.level}
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white mt-1">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-[#141c2f] mt-1">
                       {quest.title}
                     </h2>
                   </div>
-                  <span className="text-xs font-mono font-bold bg-[#4361ee]/20 text-white px-3 py-1 rounded-full border border-[#4361ee]/40 shrink-0">
+                  <span className="text-xs font-mono font-bold bg-[#eff3ff] text-[#2f5df5] px-3 py-1 rounded-full shrink-0">
                     +{quest.points} XP
                   </span>
                 </div>
 
-                <p className="text-white/80 text-xs sm:text-sm leading-relaxed mb-6">
+                <p className="text-[#425066] text-xs sm:text-sm leading-relaxed mb-6">
                   {quest.description}
                 </p>
 
-                {/* Multiple Choice Options */}
                 <div className="space-y-3">
                   {quest.options.map((opt) => {
                     const isSelected = chosen === opt.id;
-
                     return (
                       <button
                         key={opt.id}
                         onClick={() => handleSelectOption(quest, opt)}
                         className={`w-full text-left p-3.5 sm:p-4 rounded-2xl border text-xs sm:text-sm transition-all flex items-start gap-3 cursor-pointer ${
                           isSelected && opt.correct
-                            ? "bg-emerald-950/40 border-emerald-500 text-white shadow-sm"
+                            ? "bg-emerald-50 border-emerald-400 text-[#141c2f]"
                             : isSelected && !opt.correct
-                            ? "bg-rose-950/40 border-rose-500 text-white"
-                            : "bg-slate-800/60 hover:bg-slate-800 border-slate-700 text-white/90"
+                            ? "bg-rose-50 border-rose-300 text-[#141c2f]"
+                            : "bg-[#f9f8f4] hover:bg-[#eff3ff] border-[#e6e2d6] text-[#141c2f]"
                         }`}
                       >
-                        <span className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
-                          isSelected && opt.correct 
-                            ? "bg-emerald-500 text-slate-950" 
-                            : isSelected && !opt.correct
-                            ? "bg-rose-500 text-white"
-                            : "bg-slate-700 text-white"
-                        }`}>
+                        <span
+                          className={`w-6 h-6 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                            isSelected && opt.correct
+                              ? "bg-emerald-500 text-white"
+                              : isSelected && !opt.correct
+                              ? "bg-rose-500 text-white"
+                              : "bg-white border border-[#dfdbd0] text-[#526076]"
+                          }`}
+                        >
                           {isSelected && opt.correct ? (
                             <Check size={14} />
                           ) : isSelected && !opt.correct ? (
@@ -289,11 +279,14 @@ export default function DeveloperQuestGame() {
                             opt.id
                           )}
                         </span>
-
                         <div className="flex-1">
-                          <p className="font-medium leading-snug">{opt.text}</p>
+                          <p className="font-semibold leading-snug">{opt.text}</p>
                           {isSelected && (
-                            <p className={`text-[11px] mt-1.5 font-semibold ${opt.correct ? "text-emerald-300" : "text-rose-300"}`}>
+                            <p
+                              className={`text-[11px] mt-1 font-semibold ${
+                                opt.correct ? "text-emerald-700" : "text-rose-600"
+                              }`}
+                            >
                               {opt.note}
                             </p>
                           )}
@@ -303,14 +296,13 @@ export default function DeveloperQuestGame() {
                   })}
                 </div>
 
-                {/* Next Quest Transition Button */}
                 {isCompleted && activeQuest < quests.length && (
-                  <div className="mt-6 pt-5 border-t border-slate-800 flex justify-end">
+                  <div className="mt-6 pt-5 border-t border-[#ece8dc] flex justify-end">
                     <button
                       onClick={() => setActiveQuest((prev) => prev + 1)}
-                      className="bg-[#4361ee] hover:bg-[#3451db] text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-all shadow-md"
+                      className="bg-[#2f5df5] hover:bg-[#2249cc] text-white text-xs font-bold px-4 py-2.5 rounded-full flex items-center gap-1.5 cursor-pointer"
                     >
-                      <span>Next Level: {quests[activeQuest].title}</span>
+                      <span>Next: {quests[activeQuest].level}</span>
                       <ChevronRight size={15} />
                     </button>
                   </div>
@@ -319,87 +311,71 @@ export default function DeveloperQuestGame() {
             );
           })}
 
-        {/* Trophies & Milestones Unlocked - Clean & Solid */}
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-7 shadow-xl">
-          <div className="flex items-center gap-2 text-xs font-bold text-white/60 uppercase tracking-wider mb-4">
-            <Trophy size={16} className="text-[#4361ee]" /> Career Milestones &amp; Badges
+        {/* Badges */}
+        <div className="bg-white border border-[#e3dfd4] rounded-3xl p-5 sm:p-7 shadow-sm">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#647187] uppercase tracking-wider mb-4">
+            <Trophy size={15} className="text-[#e5930b]" /> Badges
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className={`p-3.5 rounded-2xl border transition-all ${
-              completedQuests.includes(1) 
-                ? "bg-slate-800 border-slate-600 text-white" 
-                : "bg-slate-900/50 border-slate-800 text-white/30"
-            }`}>
-              <Sparkles size={20} className={`mb-1.5 ${completedQuests.includes(1) ? "text-[#4361ee]" : "text-white/20"}`} />
-              <p className="text-xs font-bold">Figma Prototyper</p>
-              <p className="text-[10px] text-white/50">Level 1 cleared</p>
-            </div>
-
-            <div className={`p-3.5 rounded-2xl border transition-all ${
-              completedQuests.includes(2) 
-                ? "bg-slate-800 border-slate-600 text-white" 
-                : "bg-slate-900/50 border-slate-800 text-white/30"
-            }`}>
-              <Code2 size={20} className={`mb-1.5 ${completedQuests.includes(2) ? "text-[#4361ee]" : "text-white/20"}`} />
-              <p className="text-xs font-bold">React Architect</p>
-              <p className="text-[10px] text-white/50">Level 2 cleared</p>
-            </div>
-
-            <div className={`p-3.5 rounded-2xl border transition-all ${
-              completedQuests.includes(3) 
-                ? "bg-slate-800 border-slate-600 text-white" 
-                : "bg-slate-900/50 border-slate-800 text-white/30"
-            }`}>
-              <Database size={20} className={`mb-1.5 ${completedQuests.includes(3) ? "text-[#4361ee]" : "text-white/20"}`} />
-              <p className="text-xs font-bold">SQL Optimizer</p>
-              <p className="text-[10px] text-white/50">Level 3 cleared</p>
-            </div>
-
-            <div className={`p-3.5 rounded-2xl border transition-all ${
-              completedQuests.includes(5) 
-                ? "bg-slate-800 border-slate-600 text-white" 
-                : "bg-slate-900/50 border-slate-800 text-white/30"
-            }`}>
-              <GraduationCap size={20} className={`mb-1.5 ${completedQuests.includes(5) ? "text-[#4361ee]" : "text-white/20"}`} />
-              <p className="text-xs font-bold">UMN 2025 Graduate</p>
-              <p className="text-[10px] text-white/50">Boss Level cleared</p>
-            </div>
+            {[
+              { id: 1, icon: Sparkles, title: "Figma Prototyper", sub: "Level 1" },
+              { id: 2, icon: Code2, title: "React Architect", sub: "Level 2" },
+              { id: 3, icon: Database, title: "SQL Optimizer", sub: "Level 3" },
+              { id: 5, icon: GraduationCap, title: "UMN '25", sub: "Boss Level" },
+            ].map(({ id, icon: Icon, title, sub }) => {
+              const unlocked = completedQuests.includes(id);
+              return (
+                <div
+                  key={id}
+                  className={`p-3.5 rounded-2xl border transition-all ${
+                    unlocked
+                      ? "bg-[#eff3ff] border-[#c8d8fc] text-[#141c2f]"
+                      : "bg-[#f9f8f4] border-[#ece8dc] text-[#9aa5b8]"
+                  }`}
+                >
+                  <Icon
+                    size={20}
+                    className={`mb-1.5 ${unlocked ? "text-[#2f5df5]" : "text-[#c3cbd9]"}`}
+                  />
+                  <p className="text-xs font-bold">{title}</p>
+                  <p className="text-[10px] opacity-75">{sub}</p>
+                </div>
+              );
+            })}
           </div>
 
-          {/* Final Call to Action when all levels cleared - Clean solid palette */}
           {completedQuests.length === quests.length && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="mt-6 p-6 rounded-2xl bg-slate-800 border border-slate-700 text-center"
+              className="mt-6 p-6 rounded-2xl bg-[#f3f6ff] border border-[#d6e0fb] text-center"
             >
-              <div className="w-12 h-12 bg-[#4361ee] rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-md">
-                <Award size={24} className="text-white" />
+              <div className="w-11 h-11 bg-[#2f5df5] rounded-2xl flex items-center justify-center mx-auto mb-3">
+                <Award size={22} className="text-white" />
               </div>
-              <h4 className="text-lg font-bold text-white">Full Stack Quest Completed!</h4>
-              <p className="text-xs text-white/70 max-w-md mx-auto mt-1 mb-4">
-                Joshua Hotama has demonstrated end-to-end engineering expertise across 20+ web systems, backend databases, and modern UI engineering.
+              <h4 className="text-lg font-extrabold text-[#141c2f]">Quest Completed!</h4>
+              <p className="text-xs text-[#526076] max-w-md mx-auto mt-1 mb-4">
+                Thanks for playing through Joshua&apos;s workflow.
               </p>
               <div className="flex flex-wrap justify-center gap-2.5">
                 <a
                   href="/assets/cv/CV_Joshua.pdf"
-                  download
-                  className="bg-[#4361ee] text-white text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-[#3451db] transition-all inline-flex items-center gap-1.5 shadow-sm"
+                  download="CV_Joshua_Hotama.pdf"
+                  className="bg-[#2f5df5] text-white text-xs font-bold px-4 py-2.5 rounded-full hover:bg-[#2249cc] inline-flex items-center gap-1.5"
                 >
-                  <FileText size={15} /> Download Joshua&apos;s CV
+                  <FileText size={14} /> Download CV
                 </a>
                 <Link
                   href="/#contact"
-                  className="bg-white text-slate-900 text-xs font-bold px-4 py-2.5 rounded-xl hover:bg-slate-100 transition-all inline-flex items-center gap-1.5"
+                  className="bg-white text-[#141c2f] border border-[#dfdbd0] text-xs font-bold px-4 py-2.5 rounded-full hover:bg-[#f6f4ee] inline-flex items-center gap-1.5"
                 >
-                  <Mail size={15} /> Contact Joshua Directly
+                  <Mail size={14} /> Contact
                 </Link>
               </div>
             </motion.div>
           )}
         </div>
-
       </div>
     </div>
   );
