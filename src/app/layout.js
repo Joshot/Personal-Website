@@ -14,7 +14,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: "Joshua Hotama — Full-Stack Developer",
+  title: "Joshua Hotama - Full-Stack Developer",
   description:
     "Interactive 3D daylight portfolio of Joshua Hotama, Full-Stack Software Developer based in Tangerang. Explore web systems, UI/UX work, CV preview, and portfolio deck.",
   icons: {

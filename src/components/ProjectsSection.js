@@ -97,7 +97,7 @@ export default function ProjectsSection({ onOpenDocuments }) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Filter by title or stack…"
+                placeholder="Filter by title or stack..."
                 className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#e2dfd5] rounded-full text-xs text-[#141c2f] placeholder:text-[#8390a5] focus:outline-none focus:border-[#2f5df5]"
               />
             </div>
@@ -146,10 +146,7 @@ export default function ProjectsSection({ onOpenDocuments }) {
             </button>
           </div>
         ) : viewMode === "grid" ? (
-          <motion.div
-            layout
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
-          >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             <AnimatePresence>
               {filteredProjects.map((project) => (
                 <ProjectCard
@@ -159,7 +156,7 @@ export default function ProjectsSection({ onOpenDocuments }) {
                 />
               ))}
             </AnimatePresence>
-          </motion.div>
+          </div>
         ) : (
           <div className="rounded-2xl border border-[#e5e1d5] bg-white overflow-hidden">
             <div className="overflow-x-auto">

@@ -9,6 +9,7 @@ import {
   ArrowRight,
   Mail,
   Compass,
+  X,
 } from "lucide-react";
 import { projects } from "@/data/projects";
 import { profile } from "@/data/profile";
@@ -36,6 +37,15 @@ export default function CommandPalette({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onToggle, onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
 
   const q = query.toLowerCase().trim();
   const filteredProjects = projects.filter(
@@ -82,44 +92,47 @@ export default function CommandPalette({
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[105] flex items-start justify-center pt-16 sm:pt-24 px-4">
+        <div className="fixed inset-0 z-[105] flex items-start justify-center pt-3 sm:pt-20 px-3 sm:px-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0 bg-[#141c2f]/35 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#141c2f]/40 sm:backdrop-blur-[2px]"
           />
 
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-label="Quick search"
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="relative w-full max-w-2xl bg-white rounded-3xl shadow-[0_30px_80px_-24px_rgba(20,28,47,0.28)] border border-[#e0dcd0] overflow-hidden z-10 flex flex-col max-h-[78vh]"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.16 }}
+            className="relative w-full max-w-2xl bg-white rounded-2xl sm:rounded-3xl shadow-[0_30px_80px_-24px_rgba(20,28,47,0.28)] border border-[#e0dcd0] overflow-hidden z-10 flex flex-col max-h-[88dvh] sm:max-h-[78vh]"
           >
-            <div className="flex items-center gap-3 px-5 py-4 border-b border-[#ece8dc]">
+            <div className="flex items-center gap-2.5 px-4 sm:px-5 py-3.5 border-b border-[#ece8dc] shrink-0">
               <Search className="text-[#2f5df5] shrink-0" size={18} />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search projects or tech stack…"
+                placeholder="Search projects or stack..."
                 autoFocus
-                className="w-full text-sm text-[#141c2f] placeholder:text-[#8390a5] focus:outline-none bg-transparent"
+                className="w-full min-w-0 text-sm text-[#141c2f] placeholder:text-[#8390a5] focus:outline-none bg-transparent"
               />
               <button
+                type="button"
                 onClick={onClose}
-                className="px-2 py-0.5 bg-[#f2efe6] border border-[#e0dcd0] rounded-md text-[10px] font-mono text-[#526076] cursor-pointer"
+                aria-label="Close search"
+                className="w-9 h-9 rounded-full bg-[#f2efe6] hover:bg-[#e5e1d5] flex items-center justify-center text-[#141c2f] shrink-0 cursor-pointer"
               >
-                ESC
+                <X size={17} />
               </button>
             </div>
 
-            <div className="overflow-y-auto p-4 divide-y divide-[#f0ece1]">
+            <div className="overflow-y-auto overscroll-contain p-3.5 sm:p-4 divide-y divide-[#f0ece1]">
               {!q && (
                 <div className="pb-4">
                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#7a869a] mb-2 px-2">
@@ -128,6 +141,7 @@ export default function CommandPalette({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                     {quickActions.map((action) => (
                       <button
+                        type="button"
                         key={action.label}
                         onClick={() => {
                           onClose?.();
@@ -139,7 +153,7 @@ export default function CommandPalette({
                             );
                           }
                         }}
-                        className="flex items-center justify-between px-3 py-2.5 text-left rounded-xl hover:bg-[#f6f4ee] text-[#141c2f] transition-colors text-xs font-semibold group cursor-pointer"
+                        className="flex items-center justify-between px-3 py-2.5 text-left rounded-xl hover:bg-[#f6f4ee] active:bg-[#efece3] text-[#141c2f] transition-colors text-xs font-semibold group cursor-pointer"
                       >
                         <span className="flex items-center gap-2">
                           {action.icon}
@@ -168,12 +182,13 @@ export default function CommandPalette({
                   <div className="space-y-1 max-h-[300px] overflow-y-auto pr-1">
                     {filteredProjects.map((project) => (
                       <button
+                        type="button"
                         key={project.id}
                         onClick={() => {
                           onClose?.();
                           onSelectProject?.(project);
                         }}
-                        className="w-full text-left flex items-center justify-between p-2.5 rounded-xl hover:bg-[#f6f4ee] transition-colors group cursor-pointer"
+                        className="w-full text-left flex items-center justify-between p-2.5 rounded-xl hover:bg-[#f6f4ee] active:bg-[#efece3] transition-colors group cursor-pointer"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <div className="w-8 h-8 rounded-lg bg-[#eff3ff] text-[#2f5df5] flex items-center justify-center shrink-0 font-mono font-bold text-xs">
@@ -184,7 +199,7 @@ export default function CommandPalette({
                               {project.title}
                             </p>
                             <p className="text-[11px] text-[#647187] truncate">
-                              {project.categoryLabel} · {project.tags[0]?.name}
+                              {project.categoryLabel} - {project.tags[0]?.name}
                             </p>
                           </div>
                         </div>

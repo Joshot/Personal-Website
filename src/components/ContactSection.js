@@ -133,7 +133,7 @@ export default function ContactSection({ onOpenDocuments }) {
                     CV / Resume
                   </p>
                   <p className="text-xs text-[#647187] truncate">
-                    Preview &amp; download · {profile.documents.cv.sizeLabel}
+                    Preview &amp; download - {profile.documents.cv.sizeLabel}
                   </p>
                 </div>
               </button>
@@ -150,7 +150,7 @@ export default function ContactSection({ onOpenDocuments }) {
                     Portfolio Deck
                   </p>
                   <p className="text-xs text-[#647187] truncate">
-                    Preview &amp; download · {profile.documents.portfolio.sizeLabel}
+                    Preview &amp; download - {profile.documents.portfolio.sizeLabel}
                   </p>
                 </div>
               </button>

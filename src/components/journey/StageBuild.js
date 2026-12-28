@@ -67,11 +67,11 @@ export default function StageBuild() {
                   
                   <div className="text-center mt-4">
                     <motion.div 
-                      initial={{ opacity: 0, filter: "blur(10px)", y: 15 }} 
-                      whileInView={{ opacity: 1, filter: "blur(0px)", y: 0 }} 
+                      initial={{ opacity: 0, y: 12 }} 
+                      whileInView={{ opacity: 1, y: 0 }} 
                       viewport={{ once: true }} 
-                      transition={{ delay: 0.8, duration: 0.8 }} 
-                      className="w-3/4 h-8 bg-[#4361ee] mx-auto rounded-lg mb-3 shadow-[0_0_20px_rgba(67,97,238,0.3)]" 
+                      transition={{ delay: 0.4, duration: 0.5 }} 
+                      className="w-3/4 h-8 bg-[#2f5df5] mx-auto rounded-lg mb-3" 
                     />
                     <motion.div initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 1.0 }} className="w-1/2 h-3 bg-gray-300 mx-auto rounded-full" />
                   </div>

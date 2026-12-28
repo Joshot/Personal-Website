@@ -43,7 +43,7 @@ export default function RecruiterDossierModal({ isOpen, onClose }) {
                   Joshua Hotama
                 </h2>
                 <p className="text-white/70 text-xs sm:text-sm mt-0.5 font-medium">
-                  Full Stack Developer · Universitas Multimedia Nusantara (Graduated 2025)
+                  Full Stack Developer - Universitas Multimedia Nusantara (Graduated 2025)
                 </p>
               </div>
 

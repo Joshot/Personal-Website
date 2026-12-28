@@ -159,17 +159,16 @@ export default function ProjectCard({ project, onPreview }) {
 
   return (
     <motion.article
-      layout
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.28 }}
-      className="group bg-white rounded-2xl border border-[#e5e1d5] shadow-[0_8px_28px_-20px_rgba(20,28,47,0.16)] hover:shadow-[0_20px_44px_-22px_rgba(20,28,47,0.22)] hover:border-[#2f5df5]/40 transition-all duration-300 flex flex-col overflow-hidden"
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.2 }}
+      className="group bg-white rounded-2xl border border-[#e5e1d5] shadow-[0_8px_28px_-20px_rgba(20,28,47,0.14)] hover:shadow-[0_20px_44px_-22px_rgba(20,28,47,0.2)] hover:border-[#2f5df5]/40 transition-colors duration-200 flex flex-col overflow-hidden"
     >
       {/* Preview Area */}
       <div className="relative aspect-[16/10] bg-[#efece3] overflow-hidden border-b border-[#ece8dc]">
         <span
-          className={`absolute top-3 left-3 z-20 text-[10px] font-bold px-2.5 py-1 rounded-full border backdrop-blur-md ${getBadgeStyle()}`}
+          className={`absolute top-3 left-3 z-20 text-[10px] font-bold px-2.5 py-1 rounded-full border ${getBadgeStyle()}`}
         >
           {project.categoryLabel}
         </span>
@@ -187,7 +186,7 @@ export default function ProjectCard({ project, onPreview }) {
         )}
 
         {/* Light-Mode Hover Overlay */}
-        <div className="hidden sm:flex absolute inset-0 bg-white/88 backdrop-blur-[3px] flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-250 z-30 p-4">
+        <div className="hidden sm:flex absolute inset-0 bg-white/92 flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 z-30 p-4">
           {isDesign ? (
             <a
               href={project.link}

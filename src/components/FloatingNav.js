@@ -35,12 +35,12 @@ export default function FloatingNav({ onOpenSearch, onOpenDocuments }) {
   }, []);
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-3 sm:pt-4 pointer-events-none">
+    <header className="fixed top-0 inset-x-0 z-50 px-3 sm:px-6 pt-[max(0.65rem,env(safe-area-inset-top))] pointer-events-none">
       <div
-        className={`max-w-7xl mx-auto pointer-events-auto rounded-full px-3 sm:px-4 h-13 sm:h-14 flex items-center justify-between gap-3 transition-all duration-300 ${
+        className={`max-w-7xl mx-auto pointer-events-auto rounded-full px-3 sm:px-4 h-12 sm:h-14 flex items-center justify-between gap-2 sm:gap-3 transition-all duration-200 ${
           scrolled
-            ? "bg-white/90 backdrop-blur-xl border border-[#dfdbd0] shadow-[0_10px_30px_-14px_rgba(20,28,47,0.16)]"
-            : "bg-[#f6f4ee]/78 backdrop-blur-md border border-[#e6e2d6]/80"
+            ? "bg-white/95 sm:bg-white/90 sm:backdrop-blur-md border border-[#dfdbd0] shadow-[0_8px_24px_-12px_rgba(20,28,47,0.16)]"
+            : "bg-[#f6f4ee]/95 sm:bg-[#f6f4ee]/85 sm:backdrop-blur-sm border border-[#e6e2d6]"
         }`}
       >
         {/* Brand */}
@@ -76,13 +76,14 @@ export default function FloatingNav({ onOpenSearch, onOpenDocuments }) {
         {/* Actions */}
         <div className="flex items-center gap-1.5 sm:gap-2">
           <button
+            type="button"
             onClick={onOpenSearch}
-            title="Search (Ctrl/⌘ + K)"
+            title="Search (Ctrl+K)"
             aria-label="Open command search"
-            className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-[#efece3]/90 hover:bg-[#e5e0d3] text-[#526076] hover:text-[#141c2f] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-8 sm:h-9 px-2.5 sm:px-3 rounded-full bg-[#efece3] hover:bg-[#e5e0d3] text-[#526076] hover:text-[#141c2f] text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Search size={14} />
-            <span className="hidden lg:inline font-mono text-[10px] text-[#6f7b90]">⌘K</span>
+            <span className="hidden lg:inline font-mono text-[10px] text-[#6f7b90]">Ctrl+K</span>
           </button>
 
           <button
@@ -118,8 +119,8 @@ export default function FloatingNav({ onOpenSearch, onOpenDocuments }) {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.18 }}
-            className="md:hidden pointer-events-auto mt-2 mx-auto max-w-sm bg-white/95 backdrop-blur-xl border border-[#e2dfd5] rounded-2xl shadow-xl p-2 flex flex-col gap-1"
+            transition={{ duration: 0.16 }}
+            className="md:hidden pointer-events-auto mt-2 mx-auto max-w-sm bg-white border border-[#e2dfd5] rounded-2xl shadow-xl p-2 flex flex-col gap-1"
           >
             {NAV_LINKS.map((item) => (
               <a

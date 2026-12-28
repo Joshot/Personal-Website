@@ -8,16 +8,16 @@ import { projects } from "@/data/projects";
 const StudioDiorama3D = dynamic(() => import("./StudioDiorama3D"), {
   ssr: false,
   loading: () => (
-    <div className="w-full h-[420px] sm:h-[520px] lg:h-[620px] xl:h-[660px] rounded-[2rem] bg-[#f3f0e8] border border-[#e4e0d5] flex items-center justify-center">
-      <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/90 border border-[#e4e0d5] text-xs font-semibold text-[#526076]">
+    <div className="w-full h-[356px] sm:h-[516px] lg:h-[596px] xl:h-[636px] rounded-[1.5rem] sm:rounded-[2rem] bg-[#ece8de] border border-[#dfdacf] flex items-center justify-center">
+      <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#e0dcd0] text-xs font-semibold text-[#526076]">
         <span className="w-2 h-2 rounded-full bg-[#2f5df5] animate-pulse" />
-        Loading 3D studio…
+        Loading 3D studio...
       </div>
     </div>
   ),
 });
 
-export default function HeroSection({ onOpenDocuments }) {
+export default function HeroSection({ onOpenDocuments, pause3D = false }) {
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth" });
@@ -26,78 +26,80 @@ export default function HeroSection({ onOpenDocuments }) {
   return (
     <section
       id="home"
-      className="relative pt-22 sm:pt-26 pb-14 sm:pb-20 bg-[#f6f4ee] overflow-hidden"
+      className="relative pt-20 sm:pt-24 pb-12 sm:pb-18 bg-[#f6f4ee] overflow-hidden"
+      style={{
+        backgroundImage:
+          "radial-gradient(circle at 8% 12%, rgba(47,93,245,0.06), transparent 34%), radial-gradient(circle at 92% 88%, rgba(245,158,11,0.08), transparent 36%)",
+      }}
     >
-      {/* Subtle sunlit corner glow */}
-      <div className="pointer-events-none absolute -top-24 left-[-120px] w-[420px] h-[420px] rounded-full bg-[#2f5df5]/[0.06] blur-[100px]" />
-      <div className="pointer-events-none absolute bottom-0 right-[-100px] w-[380px] h-[380px] rounded-full bg-[#f59e0b]/[0.08] blur-[110px]" />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[390px_1fr] gap-8 lg:gap-10 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[390px_1fr] gap-6 sm:gap-8 lg:gap-10 items-center">
           {/* Compact Editorial Intro */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.4 }}
             className="order-2 lg:order-1"
           >
-            <div className="inline-flex items-center gap-2 bg-white border border-[#e3dfd4] px-3 py-1 rounded-full text-[11px] font-semibold text-[#425066] mb-5 shadow-xs">
+            <div className="inline-flex items-center gap-2 bg-white border border-[#e3dfd4] px-3 py-1 rounded-full text-[11px] font-semibold text-[#425066] mb-4 shadow-xs">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
               {profile.location}
             </div>
 
-            <h1 className="text-4xl sm:text-5xl xl:text-[3.5rem] font-extrabold tracking-tight text-[#141c2f] leading-[1.06]">
+            <h1 className="text-[2.35rem] sm:text-5xl xl:text-[3.5rem] font-extrabold tracking-tight text-[#141c2f] leading-[1.06]">
               Joshua
               <span className="block text-[#2f5df5]">Hotama</span>
             </h1>
 
-            <p className="mt-4 text-sm sm:text-base text-[#526076] leading-relaxed max-w-sm">
+            <p className="mt-3 sm:mt-4 text-sm sm:text-base text-[#526076] leading-relaxed max-w-sm">
               {profile.tagline}
             </p>
 
-            {/* Primary Actions — concise & distinct */}
-            <div className="mt-7 flex flex-wrap gap-2.5">
+            {/* Primary Actions - concise and distinct */}
+            <div className="mt-6 flex flex-wrap gap-2">
               <a
                 href="#work"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#141c2f] hover:bg-[#2f5df5] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
+                className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#141c2f] hover:bg-[#2f5df5] text-white text-xs sm:text-sm font-bold shadow-sm transition-colors"
               >
                 Projects
                 <ArrowDownRight size={15} />
               </a>
 
               <button
+                type="button"
                 onClick={() => onOpenDocuments?.("cv")}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-[#efece3] text-[#141c2f] border border-[#dcd7ca] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white hover:bg-[#efece3] text-[#141c2f] border border-[#dcd7ca] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
               >
                 <FileText size={14} className="text-[#2f5df5]" />
                 CV
               </button>
 
               <button
+                type="button"
                 onClick={() => onOpenDocuments?.("portfolio")}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white hover:bg-[#efece3] text-[#141c2f] border border-[#dcd7ca] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-white hover:bg-[#efece3] text-[#141c2f] border border-[#dcd7ca] text-xs sm:text-sm font-bold transition-colors cursor-pointer"
               >
                 <Layers size={14} className="text-[#f04e5e]" />
                 Deck
               </button>
             </div>
 
-            {/* Clean Single-Row Metrics (accurate counts!) */}
-            <div className="mt-9 pt-6 border-t border-[#e2dfd5] grid grid-cols-3 gap-4 max-w-sm">
+            {/* Clean Single-Row Metrics */}
+            <div className="mt-7 pt-5 border-t border-[#e2dfd5] grid grid-cols-3 gap-4 max-w-sm">
               <div>
-                <p className="text-2xl font-extrabold text-[#141c2f] font-mono">
+                <p className="text-xl sm:text-2xl font-extrabold text-[#141c2f] font-mono">
                   {projects.length}
                 </p>
                 <p className="text-[11px] font-medium text-[#647187]">Shipped</p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-[#2f5df5] font-mono">
+                <p className="text-xl sm:text-2xl font-extrabold text-[#2f5df5] font-mono">
                   2+
                 </p>
                 <p className="text-[11px] font-medium text-[#647187]">Yrs Exp</p>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-[#141c2f] font-mono">
+                <p className="text-xl sm:text-2xl font-extrabold text-[#141c2f] font-mono">
                   3.59
                 </p>
                 <p className="text-[11px] font-medium text-[#647187]">UMN GPA</p>
@@ -106,17 +108,13 @@ export default function HeroSection({ onOpenDocuments }) {
           </motion.div>
 
           {/* Commanding Interactive 3D Daylight Diorama */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="order-1 lg:order-2 w-full"
-          >
+          <div className="order-1 lg:order-2 w-full">
             <StudioDiorama3D
               onNavigate={scrollToSection}
               onOpenDocuments={onOpenDocuments}
+              paused={pause3D}
             />
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

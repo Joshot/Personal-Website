@@ -22,15 +22,15 @@ export default function StageShape() {
           
           <div className="order-2 md:order-1 relative h-[400px] w-full flex items-center justify-center">
             {/* Spotlight Glow */}
-            <div className="absolute inset-0 bg-blue-100/50 blur-[100px] rounded-full" />
+            <div className="hidden sm:block absolute inset-0 bg-blue-100/50 blur-[70px] rounded-full" />
             
             {/* Wireframe Mockup */}
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.8 }}
-              className="w-full max-w-[320px] aspect-[9/16] border border-gray-200 shadow-2xl rounded-3xl p-4 flex flex-col gap-4 relative bg-white/80 backdrop-blur-xl z-10"
+              transition={{ duration: 0.6 }}
+              className="w-full max-w-[320px] aspect-[9/16] border border-gray-200 shadow-xl rounded-3xl p-4 flex flex-col gap-4 relative bg-white z-10"
             >
               {/* Header */}
               <motion.div 

@@ -55,7 +55,10 @@ export default function Home() {
       />
 
       <main className="flex-1">
-        <HeroSection onOpenDocuments={openDocuments} />
+        <HeroSection
+          onOpenDocuments={openDocuments}
+          pause3D={isCommandOpen || Boolean(activeModalProject) || docModal.open}
+        />
         <AboutSection onOpenDocuments={openDocuments} />
         <SkillsSection />
         <ProjectsSection onOpenDocuments={openDocuments} />

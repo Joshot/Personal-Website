@@ -39,11 +39,17 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
+export default function StudioDiorama3D({
+  onNavigate,
+  onOpenDocuments,
+  paused = false,
+}) {
+  const wrapperRef = useRef(null);
   const containerRef = useRef(null);
   const controlsRef = useRef(null);
   const cameraRef = useRef(null);
   const targetCamRef = useRef(null);
+  const pausedRef = useRef(paused);
   const [hoveredLabel, setHoveredLabel] = useState(null);
   const [activeView, setActiveView] = useState("overview");
   const [webglError, setWebglError] = useState(false);
@@ -53,6 +59,10 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
   useEffect(() => {
     callbacksRef.current = { onNavigate, onOpenDocuments };
   }, [onNavigate, onOpenDocuments]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+  }, [paused]);
 
   const setPresetView = (preset) => {
     setActiveView(preset);
@@ -98,8 +108,11 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
     let disposed = false;
     let frameId = null;
     let resizeObserver = null;
+    let visibilityObserver = null;
     let renderer = null;
     let cleanupListeners = () => {};
+    let isInView = true;
+    let isPageVisible = true;
 
     const disposables = { geometries: [], materials: [], textures: [] };
     const trackGeo = (g) => { disposables.geometries.push(g); return g; };
@@ -121,22 +134,37 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
 
       const width = container.clientWidth || 800;
       const height = container.clientHeight || 560;
+      const isMobile =
+        width < 640 ||
+        window.innerWidth < 768 ||
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+      const isLowPower =
+        isMobile ||
+        (typeof navigator !== "undefined" &&
+          navigator.hardwareConcurrency &&
+          navigator.hardwareConcurrency <= 4);
 
       try {
         renderer = new THREE.WebGLRenderer({
-          antialias: true,
+          antialias: !isLowPower,
           alpha: false,
-          powerPreference: "high-performance",
+          powerPreference: isMobile ? "default" : "high-performance",
         });
       } catch {
         setWebglError(true);
         return;
       }
 
-      const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const maxAniso = isMobile
+        ? 1
+        : Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
+      const targetDpr = isMobile
+        ? Math.min(window.devicePixelRatio || 1, 1.25)
+        : Math.min(window.devicePixelRatio || 1, 1.75);
+      renderer.setPixelRatio(targetDpr);
       renderer.setSize(width, height);
       renderer.shadowMap.enabled = true;
+      renderer.shadowMap.autoUpdate = false; // Static baked shadows: massive mobile FPS boost
       renderer.shadowMap.type = THREE.PCFShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.04;
@@ -148,14 +176,20 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
       container.innerHTML = "";
       container.appendChild(renderer.domElement);
 
+      const handleContextLost = (e) => {
+        e.preventDefault();
+        if (!disposed) setWebglError(true);
+      };
+      renderer.domElement.addEventListener("webglcontextlost", handleContextLost);
+
       const scene = new THREE.Scene();
       scene.background = new THREE.Color("#ece8de");
       scene.fog = new THREE.Fog("#ece8de", 19, 42);
 
       const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 80);
       const isNarrow = width < 640;
-      const initialPos = isNarrow ? [-0.65, 4.35, 14.8] : [-0.95, 3.85, 11.8];
-      const initialTarget = isNarrow ? [-0.1, 1.25, 0.25] : [-0.1, 1.38, 0.28];
+      const initialPos = isNarrow ? [-0.65, 4.1, 14.0] : [-0.95, 3.85, 11.4];
+      const initialTarget = isNarrow ? [-0.1, 1.48, 0.25] : [-0.1, 1.56, 0.28];
       camera.position.set(...initialPos);
       cameraRef.current = camera;
 
@@ -185,39 +219,43 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
       const sunLight = new THREE.DirectionalLight("#fff7e8", 1.85);
       sunLight.position.set(7.5, 13.5, 8.5);
       sunLight.castShadow = true;
-      sunLight.shadow.mapSize.width = 2048;
-      sunLight.shadow.mapSize.height = 2048;
+      const shadowRes = isMobile ? 512 : 1024;
+      sunLight.shadow.mapSize.width = shadowRes;
+      sunLight.shadow.mapSize.height = shadowRes;
       sunLight.shadow.camera.near = 2;
       sunLight.shadow.camera.far = 32;
       sunLight.shadow.camera.left = -7.5;
       sunLight.shadow.camera.right = 7.5;
       sunLight.shadow.camera.top = 7.5;
       sunLight.shadow.camera.bottom = -5.5;
-      sunLight.shadow.bias = -0.0004;
-      sunLight.shadow.normalBias = 0.028;
-      sunLight.shadow.radius = 4;
+      sunLight.shadow.bias = -0.0005;
+      sunLight.shadow.normalBias = 0.03;
       scene.add(sunLight);
 
       const fillLight = new THREE.DirectionalLight("#c6dcff", 0.72);
       fillLight.position.set(-8, 6.5, -5.5);
       scene.add(fillLight);
 
-      const rimLight = new THREE.DirectionalLight("#ffe4cc", 0.4);
-      rimLight.position.set(0, 3, -9);
-      scene.add(rimLight);
+      if (!isMobile) {
+        const rimLight = new THREE.DirectionalLight("#ffe4cc", 0.4);
+        rimLight.position.set(0, 3, -9);
+        scene.add(rimLight);
+      }
 
-      // Subtle warm glow under the awning & by the globe lamps
-      const awningGlow = new THREE.PointLight("#ffd6a5", 2.4, 5.2, 2);
+      // Subtle warm glow under the awning & by the globe lamps (skip extra point lights on mobile GPU)
+      const awningGlow = new THREE.PointLight("#ffd6a5", 2.2, 5.2, 2);
       awningGlow.position.set(0.45, 1.88, 1.12);
       scene.add(awningGlow);
 
-      const leftLampLight = new THREE.PointLight("#ffebd1", 2.0, 4.6, 2);
-      leftLampLight.position.set(-2.42, 3.05, 0.55);
-      scene.add(leftLampLight);
+      if (!isMobile) {
+        const leftLampLight = new THREE.PointLight("#ffebd1", 1.8, 4.6, 2);
+        leftLampLight.position.set(-2.42, 3.05, 0.55);
+        scene.add(leftLampLight);
 
-      const rightLampLight = new THREE.PointLight("#e0eaff", 1.5, 4.4, 2);
-      rightLampLight.position.set(-1.35, 3.05, 0.55);
-      scene.add(rightLampLight);
+        const rightLampLight = new THREE.PointLight("#e0eaff", 1.3, 4.4, 2);
+        rightLampLight.position.set(-1.35, 3.05, 0.55);
+        scene.add(rightLampLight);
+      }
 
       // ----- INFINITE STUDIO FLOOR -----
       const floorGeo = trackGeo(new THREE.CircleGeometry(30, 64));
@@ -302,7 +340,7 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
           ctx.font = "700 34px 'JetBrains Mono', ui-monospace, monospace";
           ctx.fillStyle = "rgba(20, 28, 47, 0.62)";
           ctx.fillText("> FULL-STACK DEVELOPER", 48, 166);
-          ctx.fillText("> SOFTWARE ENGINEER · UMN '25", 48, 224);
+          ctx.fillText("> SOFTWARE ENGINEER - UMN '25", 48, 224);
           ctx.fillText("> WEB SYSTEMS & UI/UX", 48, 282);
         },
         { THREE, anisotropy: maxAniso }
@@ -351,10 +389,10 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
         whiteMetal: trackMat(new THREE.MeshStandardMaterial({ color: "#f5f4ef", roughness: 0.4, metalness: 0.25 })),
         steel: trackMat(new THREE.MeshStandardMaterial({ color: "#9aa5b8", roughness: 0.38, metalness: 0.62 })),
         glass: trackMat(
-          new THREE.MeshPhysicalMaterial({
+          new THREE.MeshStandardMaterial({
             color: "#dcecff",
-            roughness: 0.1,
-            metalness: 0.05,
+            roughness: 0.14,
+            metalness: 0.08,
             transparent: true,
             opacity: 0.55,
           })
@@ -571,7 +609,7 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
 
           ctx.font = "700 26px 'JetBrains Mono', ui-monospace, monospace";
           ctx.fillStyle = "#2f5df5";
-          ctx.fillText("FULL-STACK  ·  UI/UX  ·  WEB APPS", w / 2, h / 2 + 52);
+          ctx.fillText("FULL-STACK - UI/UX - WEB APPS", w / 2, h / 2 + 52);
         },
         { THREE, anisotropy: maxAniso }
       );
@@ -801,10 +839,10 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
         ctx.fillStyle = "#ffffff";
         ctx.font = "700 22px 'Plus Jakarta Sans', system-ui, sans-serif";
         ctx.fillText(slide.label, 22, h - 30);
-        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
         ctx.font = "600 14px 'JetBrains Mono', ui-monospace, monospace";
         ctx.textAlign = "right";
-        ctx.fillText("CLICK TO EXPLORE →", w - 22, h - 30);
+        ctx.fillText("CLICK TO EXPLORE", w - 22, h - 30);
         ctx.textAlign = "left";
         texture.needsUpdate = true;
       };
@@ -975,9 +1013,9 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
           ctx.fillStyle = "#60a5fa";
           ctx.fillText("PROJECTS", w / 2, 272);
 
-          ctx.fillStyle = "rgba(255,255,255,0.7)";
+          ctx.fillStyle = "rgba(255,255,255,0.78)";
           ctx.font = "600 22px 'JetBrains Mono', ui-monospace, monospace";
-          ctx.fillText("say hi →", w / 2, 360);
+          ctx.fillText("say hi >", w / 2, 360);
         },
         { THREE, anisotropy: maxAniso }
       );
@@ -1209,7 +1247,7 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
       const cloudB = makeCloud(4.5, 4.4, -5.2, 1.1);
 
       const moteGeo = trackGeo(new THREE.BufferGeometry());
-      const moteCount = 40;
+      const moteCount = isMobile ? 14 : 36;
       const motePos = new Float32Array(moteCount * 3);
       for (let i = 0; i < moteCount; i++) {
         motePos[i * 3] = (Math.random() - 0.5) * 9.5;
@@ -1304,6 +1342,7 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
 
       cleanupListeners = () => {
         controls.removeEventListener("start", cancelTransition);
+        renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
         renderer.domElement.removeEventListener("pointermove", onPointerMove);
         renderer.domElement.removeEventListener("pointerdown", onPointerDown);
         renderer.domElement.removeEventListener("pointerup", onPointerUp);
@@ -1318,73 +1357,115 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
             camera.aspect = rw / rh;
             camera.updateProjectionMatrix();
             renderer.setSize(rw, rh);
+            renderer.render(scene, camera);
           }
         }
       });
       resizeObserver.observe(container);
 
+      // Pause 3D rendering when scrolled out of view so mobile scrolling is silky smooth
+      if (typeof IntersectionObserver !== "undefined" && wrapperRef.current) {
+        visibilityObserver = new IntersectionObserver(
+          (entries) => {
+            isInView = entries.some((entry) => entry.isIntersecting);
+          },
+          { threshold: 0.02 }
+        );
+        visibilityObserver.observe(wrapperRef.current);
+      }
+
+      const handleDocVisibility = () => {
+        isPageVisible = !document.hidden;
+      };
+      document.addEventListener("visibilitychange", handleDocVisibility);
+      const prevCleanup = cleanupListeners;
+      cleanupListeners = () => {
+        prevCleanup();
+        document.removeEventListener("visibilitychange", handleDocVisibility);
+      };
+
+      // Bake static shadow map once for massive mobile & desktop FPS win
+      renderer.shadowMap.needsUpdate = true;
+      renderer.render(scene, camera);
+
       // ----- ANIMATION LOOP -----
       const startMs = performance.now();
+      let lastFrameMs = 0;
       let lastCodeTick = 0;
       let lastSlideTick = 0;
+      const minFrameInterval = isMobile ? 33 : 0; // ~30fps cap on mobile keeps phones cool & smooth
+      const tmpPos = new THREE.Vector3();
+      const tmpTarget = new THREE.Vector3();
 
-      const animate = () => {
+      const animate = (now = performance.now()) => {
         if (disposed) return;
         frameId = requestAnimationFrame(animate);
-        const t = (performance.now() - startMs) * 0.001;
+
+        // Zero GPU/CPU cost when a modal is open, hero is off-screen, or tab is backgrounded
+        if (pausedRef.current || !isInView || !isPageVisible) return;
+
+        if (minFrameInterval && now - lastFrameMs < minFrameInterval) return;
+        lastFrameMs = now;
+
+        const t = (now - startMs) * 0.001;
 
         // Smooth camera preset fly-to
         if (targetCamRef.current) {
           const { pos, target } = targetCamRef.current;
-          camera.position.lerp(new THREE.Vector3(...pos), 0.08);
-          controls.target.lerp(new THREE.Vector3(...target), 0.08);
+          tmpPos.set(pos[0], pos[1], pos[2]);
+          tmpTarget.set(target[0], target[1], target[2]);
+          camera.position.lerp(tmpPos, isMobile ? 0.12 : 0.085);
+          controls.target.lerp(tmpTarget, isMobile ? 0.12 : 0.085);
           if (
-            camera.position.distanceTo(new THREE.Vector3(...pos)) < 0.04 &&
-            controls.target.distanceTo(new THREE.Vector3(...target)) < 0.04
+            camera.position.distanceTo(tmpPos) < 0.04 &&
+            controls.target.distanceTo(tmpTarget) < 0.04
           ) {
             targetCamRef.current = null;
           }
         }
 
-        // Gentle kinetic studio motion
-        turbineHub.rotation.z -= 0.018;
-        acFan.rotation.z += 0.09;
+        // Gentle kinetic studio motion (shadows stay crisp & baked!)
+        turbineHub.rotation.z -= isMobile ? 0.028 : 0.018;
+        acFan.rotation.z += isMobile ? 0.12 : 0.085;
         cloudA.position.x = -4.2 + Math.sin(t * 0.22) * 0.55;
         cloudB.position.x = 4.5 + Math.cos(t * 0.18) * 0.6;
-        motes.rotation.y = t * 0.025;
-        diorama.position.y = Math.sin(t * 0.9) * 0.018;
+        motes.rotation.y = t * 0.022;
 
-        // Rising coffee steam puffs
-        steamPuffs.forEach((puff) => {
-          const p = (t * 0.42 + puff.userData.phase) % 1;
-          puff.position.set(
-            Math.sin(p * Math.PI * 2 + puff.userData.phase * 6) * 0.025,
-            0.2 + p * 0.34,
-            Math.cos(p * Math.PI * 2) * 0.015
-          );
-          puff.scale.setScalar(0.55 + p * 0.85);
-          puff.material.opacity = (1 - p) * 0.52;
-        });
+        // Rising coffee steam puffs (skipped on mobile to cut overdraw)
+        if (!isMobile) {
+          steamPuffs.forEach((puff) => {
+            const p = (t * 0.4 + puff.userData.phase) % 1;
+            puff.position.set(
+              Math.sin(p * Math.PI * 2 + puff.userData.phase * 6) * 0.025,
+              0.2 + p * 0.34,
+              Math.cos(p * Math.PI * 2) * 0.015
+            );
+            puff.scale.setScalar(0.55 + p * 0.85);
+            puff.material.opacity = (1 - p) * 0.5;
+          });
+        }
 
         // Subtle pulse on `</>` emblem
-        const pulse = 0.38 + Math.sin(t * 2.2) * 0.14;
+        const pulse = 0.38 + Math.sin(t * 2.0) * 0.12;
         emblemBack.emissiveIntensity = pulse;
-        emblemAccent.emissiveIntensity = pulse + 0.06;
+        emblemAccent.emissiveIntensity = pulse + 0.05;
 
         // Smooth hover scale lerp on signposts & interactive props
         interactables.forEach((item) => {
-          const s = item.scale.x + (item.userData.targetScale - item.scale.x) * 0.14;
-          item.scale.setScalar(s);
+          const diff = item.userData.targetScale - item.scale.x;
+          if (Math.abs(diff) > 0.001) {
+            item.scale.setScalar(item.scale.x + diff * 0.16);
+          }
         });
 
-        // Periodic laptop code scroll texture update (~10fps to stay feather-light)
-        if (t - lastCodeTick > 0.1) {
+        // Desktop-only gentle laptop code scroll (~1.5fps) so zero texture thrashing on mobile
+        if (!isMobile && t - lastCodeTick > 0.65) {
           drawCodeScreen(t);
           lastCodeTick = t;
         }
 
-        // Cycle real project screenshots on rooftop TV every 3.8s
-        if (loadedSlides.length > 1 && t - lastSlideTick > 3.8) {
+        // Cycle real project screenshots on rooftop TV slowly
+        if (loadedSlides.length > 1 && t - lastSlideTick > (isMobile ? 5.5 : 4.0)) {
           currentSlide = (currentSlide + 1) % loadedSlides.length;
           paintSlide(currentSlide);
           lastSlideTick = t;
@@ -1405,6 +1486,7 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
       if (frameId !== null) cancelAnimationFrame(frameId);
       cleanupListeners();
       if (resizeObserver) resizeObserver.disconnect();
+      if (visibilityObserver) visibilityObserver.disconnect();
       if (controlsRef.current) controlsRef.current.dispose();
       disposables.geometries.forEach((g) => g.dispose());
       disposables.materials.forEach((m) => m.dispose());
@@ -1420,14 +1502,14 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
 
   if (webglError) {
     return (
-      <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[580px] rounded-3xl bg-[#efece3] border border-[#e0dcd0] flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+      <div className="relative w-full h-[320px] sm:h-[460px] lg:h-[580px] rounded-3xl bg-[#efece3] border border-[#e0dcd0] flex flex-col items-center justify-center p-6 text-center overflow-hidden">
         <img
           src="/assets/img/pofil.jpg"
           alt="Joshua Hotama"
-          className="w-32 h-32 rounded-3xl object-cover shadow-md border-4 border-white mb-4"
+          className="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl object-cover shadow-md border-4 border-white mb-4"
         />
         <p className="font-bold text-[#141c2f] text-lg">Joshua Hotama Studio</p>
-        <p className="text-sm text-[#526076] mt-1 max-w-xs">
+        <p className="text-xs sm:text-sm text-[#526076] mt-1 max-w-xs">
           3D preview unavailable on this device. Use the buttons to explore projects and CV.
         </p>
       </div>
@@ -1435,81 +1517,88 @@ export default function StudioDiorama3D({ onNavigate, onOpenDocuments }) {
   }
 
   return (
-    <div className="relative w-full h-[420px] sm:h-[520px] lg:h-[620px] xl:h-[660px] select-none overflow-hidden rounded-[2rem] bg-[#f3f0e8] border border-[#e4e0d5] shadow-[0_24px_64px_-32px_rgba(20,28,47,0.18)]">
-      {/* 3D Canvas Mount */}
-      <div ref={containerRef} className="w-full h-full" />
+    <div
+      ref={wrapperRef}
+      className="relative w-full select-none overflow-hidden rounded-[1.5rem] sm:rounded-[2rem] bg-[#ece8de] border border-[#dfdacf] shadow-[0_20px_54px_-30px_rgba(20,28,47,0.18)] flex flex-col"
+    >
+      {/* 3D Canvas Area - zero overlapping bottom pills */}
+      <div className="relative w-full h-[310px] sm:h-[470px] lg:h-[550px] xl:h-[590px]">
+        <div ref={containerRef} className="w-full h-full" />
 
-      {/* Subtle Loading Veil until WebGL is live */}
-      {!ready && (
-        <div className="absolute inset-0 flex items-center justify-center bg-[#f3f0e8] z-10">
-          <div className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/90 border border-[#e4e0d5] shadow-sm text-xs font-semibold text-[#526076]">
-            <span className="w-2 h-2 rounded-full bg-[#2f5df5] animate-pulse" />
-            Preparing 3D studio…
+        {!ready && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[#ece8de] z-10">
+            <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#e0dcd0] shadow-xs text-xs font-semibold text-[#526076]">
+              <span className="w-2 h-2 rounded-full bg-[#2f5df5] animate-pulse" />
+              Preparing 3D studio...
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* Hover Tooltip Chip */}
-      {hoveredLabel && (
-        <div className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md border border-[#d9d5c8] text-[#141c2f] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5">
-          <MousePointerClick size={13} className="text-[#2f5df5]" />
-          {hoveredLabel}
-        </div>
-      )}
+        {hoveredLabel && (
+          <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-white/95 border border-[#d9d5c8] text-[#141c2f] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 whitespace-nowrap">
+            <MousePointerClick size={13} className="text-[#2f5df5]" />
+            {hoveredLabel}
+          </div>
+        )}
 
-      {/* Subtle Camera View Controls (Bottom Left) */}
-      <div className="absolute bottom-3.5 left-3.5 z-20 flex items-center gap-1 bg-white/85 backdrop-blur-md border border-[#e2dfd5] p-1 rounded-full shadow-sm">
-        {[
-          { id: "overview", label: "Overview" },
-          { id: "desk", label: "Desk" },
-          { id: "roof", label: "Roof" },
-        ].map((v) => (
+        <div className="pointer-events-none hidden sm:flex items-center gap-1.5 absolute top-3.5 right-3.5 z-20 bg-white/90 border border-[#e2dfd5] px-3 py-1 rounded-full text-[11px] font-medium text-[#526076]">
+          <Compass size={12} className="text-[#2f5df5]" />
+          Drag to orbit - Click signs
+        </div>
+      </div>
+
+      {/* Integrated Control Strip BELOW Canvas (mathematically zero overlap with floor text!) */}
+      <div className="px-2.5 sm:px-4 py-2 bg-white/95 border-t border-[#e2dfd5] flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-1">
+          {[
+            { id: "overview", label: "Overview" },
+            { id: "desk", label: "Desk" },
+            { id: "roof", label: "Roof" },
+          ].map((v) => (
+            <button
+              type="button"
+              key={v.id}
+              onClick={() => setPresetView(v.id)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-colors cursor-pointer ${
+                activeView === v.id
+                  ? "bg-[#141c2f] text-white"
+                  : "text-[#526076] hover:text-[#141c2f] hover:bg-[#f2efe6]"
+              }`}
+            >
+              {v.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1">
           <button
-            key={v.id}
-            onClick={() => setPresetView(v.id)}
-            className={`px-2.5 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
-              activeView === v.id
-                ? "bg-[#141c2f] text-white"
-                : "text-[#526076] hover:text-[#141c2f]"
-            }`}
+            type="button"
+            onClick={() => handleZoom(-1.8)}
+            aria-label="Zoom in"
+            title="Zoom in"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#526076] hover:text-[#141c2f] hover:bg-[#efece3] transition-colors cursor-pointer"
           >
-            {v.label}
+            <ZoomIn size={15} />
           </button>
-        ))}
-      </div>
-
-      {/* Subtle Zoom / Reset Buttons (Bottom Right) */}
-      <div className="absolute bottom-3.5 right-3.5 z-20 flex items-center gap-1 bg-white/85 backdrop-blur-md border border-[#e2dfd5] p-1 rounded-full shadow-sm">
-        <button
-          onClick={() => handleZoom(-1.8)}
-          aria-label="Zoom in"
-          title="Zoom in"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-[#526076] hover:text-[#141c2f] hover:bg-[#efece3] transition-colors cursor-pointer"
-        >
-          <ZoomIn size={14} />
-        </button>
-        <button
-          onClick={() => handleZoom(1.8)}
-          aria-label="Zoom out"
-          title="Zoom out"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-[#526076] hover:text-[#141c2f] hover:bg-[#efece3] transition-colors cursor-pointer"
-        >
-          <ZoomOut size={14} />
-        </button>
-        <button
-          onClick={() => setPresetView("overview")}
-          aria-label="Reset camera"
-          title="Reset camera"
-          className="w-7 h-7 rounded-full flex items-center justify-center text-[#526076] hover:text-[#2f5df5] hover:bg-[#efece3] transition-colors cursor-pointer"
-        >
-          <RotateCcw size={13} />
-        </button>
-      </div>
-
-      {/* Minimal Interaction Hint (Top Right) */}
-      <div className="pointer-events-none hidden sm:flex items-center gap-1.5 absolute top-3.5 right-3.5 z-20 bg-white/80 backdrop-blur-md border border-[#e2dfd5] px-3 py-1 rounded-full text-[11px] font-medium text-[#526076]">
-        <Compass size={12} className="text-[#2f5df5]" />
-        Drag to orbit · Click signs
+          <button
+            type="button"
+            onClick={() => handleZoom(1.8)}
+            aria-label="Zoom out"
+            title="Zoom out"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#526076] hover:text-[#141c2f] hover:bg-[#efece3] transition-colors cursor-pointer"
+          >
+            <ZoomOut size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setPresetView("overview")}
+            aria-label="Reset camera"
+            title="Reset camera"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#526076] hover:text-[#2f5df5] hover:bg-[#efece3] transition-colors cursor-pointer"
+          >
+            <RotateCcw size={14} />
+          </button>
+        </div>
       </div>
     </div>
   );

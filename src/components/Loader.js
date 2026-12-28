@@ -6,7 +6,7 @@ export default function Loader() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 550);
+    const timer = setTimeout(() => setIsLoading(false), 240);
     return () => clearTimeout(timer);
   }, []);
 
@@ -16,7 +16,7 @@ export default function Loader() {
         <motion.div
           key="loader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.35 } }}
+          exit={{ opacity: 0, transition: { duration: 0.22 } }}
           className="fixed inset-0 bg-[#f6f4ee] z-[9999] flex flex-col items-center justify-center"
         >
           <motion.div

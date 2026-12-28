@@ -34,7 +34,7 @@ export default function AboutSection({ onOpenDocuments }) {
                 <div className="flex items-center gap-2">
                   <GraduationCap size={14} className="text-[#0d9488] shrink-0" />
                   <span>
-                    {profile.education.school} · {profile.education.period}
+                    {profile.education.school} - {profile.education.period}
                   </span>
                 </div>
               </div>
@@ -84,7 +84,7 @@ export default function AboutSection({ onOpenDocuments }) {
                         {job.role}
                       </h3>
                       <p className="text-sm font-semibold text-[#526076] mt-0.5">
-                        {job.company} · {job.location}
+                        {job.company} - {job.location}
                       </p>
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-[#425066] bg-white border border-[#e2dfd5] px-2.5 py-1 rounded-full shrink-0">
@@ -125,7 +125,7 @@ export default function AboutSection({ onOpenDocuments }) {
                   Education
                 </p>
                 <p className="font-bold text-sm sm:text-base text-[#141c2f]">
-                  {profile.education.degree} — {profile.education.school}
+                  {profile.education.degree} - {profile.education.school}
                 </p>
                 <p className="text-xs sm:text-sm text-[#4b5a73] mt-0.5">
                   {profile.education.focus}

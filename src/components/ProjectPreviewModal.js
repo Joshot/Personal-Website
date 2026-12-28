@@ -19,6 +19,7 @@ function ModalDialog({ onClose, url, title }) {
   const loading = Boolean(url && loadedUrl !== url);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const handleEsc = (e) => {
       if (e.key === "Escape") onClose();
@@ -26,7 +27,7 @@ function ModalDialog({ onClose, url, title }) {
     window.addEventListener("keydown", handleEsc);
     return () => {
       window.removeEventListener("keydown", handleEsc);
-      document.body.style.overflow = "";
+      document.body.style.overflow = prevOverflow;
     };
   }, [onClose]);
 
@@ -42,15 +43,15 @@ function ModalDialog({ onClose, url, title }) {
       role="dialog"
       aria-modal="true"
       aria-label={title || "Live Preview"}
-      initial={{ scale: 0.96, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      exit={{ scale: 0.96, opacity: 0 }}
-      transition={{ type: "spring", damping: 28, stiffness: 320 }}
-      className="w-full h-full sm:h-[88vh] max-w-6xl bg-[#fbfaf6] sm:rounded-3xl overflow-hidden shadow-[0_32px_90px_-24px_rgba(20,28,47,0.28)] flex flex-col border border-[#e0dcd0]"
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 16 }}
+      transition={{ duration: 0.18, ease: "easeOut" }}
+      className="w-full h-[100dvh] sm:h-[88vh] sm:max-w-6xl bg-[#fbfaf6] sm:rounded-3xl overflow-hidden sm:shadow-[0_32px_90px_-24px_rgba(20,28,47,0.28)] flex flex-col sm:border sm:border-[#e0dcd0]"
       onClick={(e) => e.stopPropagation()}
     >
-      {/* Header */}
-      <div className="flex items-center justify-between px-3 sm:px-5 py-3 border-b border-[#e6e2d6] bg-white shrink-0 gap-2">
+      {/* Header: pinned non-wrapping X close button always top-right */}
+      <div className="flex items-center justify-between px-3.5 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 border-b border-[#e6e2d6] bg-white shrink-0 gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <div className="hidden sm:flex gap-1.5 shrink-0">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
@@ -74,9 +75,10 @@ function ModalDialog({ onClose, url, title }) {
             { id: "mobile", icon: Smartphone, label: "Mobile" },
           ].map(({ id, icon: Icon, label }) => (
             <button
+              type="button"
               key={id}
               onClick={() => setViewport(id)}
-              className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer ${
                 viewport === id
                   ? "bg-white text-[#141c2f] shadow-xs"
                   : "text-[#526076] hover:text-[#141c2f]"
@@ -89,31 +91,34 @@ function ModalDialog({ onClose, url, title }) {
 
         <div className="flex items-center gap-1.5 shrink-0">
           <button
+            type="button"
             onClick={() => {
               setLoadedUrl("");
               setFrameKey((prev) => prev + 1);
             }}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#526076] hover:text-[#141c2f] hover:bg-[#f2efe6] transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full flex items-center justify-center text-[#526076] hover:text-[#141c2f] bg-[#f2efe6] hover:bg-[#e5e1d5] transition-colors cursor-pointer"
             title="Refresh"
+            aria-label="Refresh preview"
           >
-            <RotateCw size={14} />
+            <RotateCw size={15} />
           </button>
 
           <a
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#2f5df5] hover:bg-[#2249cc] text-white text-xs font-bold transition-colors"
+            className="hidden sm:inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-[#2f5df5] hover:bg-[#2249cc] text-white text-xs font-bold transition-colors"
           >
             <ExternalLink size={12} /> Open
           </a>
 
           <button
+            type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#526076] hover:text-[#141c2f] hover:bg-[#f2efe6] transition-colors cursor-pointer"
+            className="w-10 h-10 rounded-full bg-[#f2efe6] hover:bg-[#e4e0d3] border border-[#dfdbd0] flex items-center justify-center text-[#141c2f] transition-colors cursor-pointer shrink-0 active:scale-95"
             aria-label="Close preview"
           >
-            <X size={18} />
+            <X size={20} strokeWidth={2.2} />
           </button>
         </div>
       </div>
@@ -121,10 +126,10 @@ function ModalDialog({ onClose, url, title }) {
       {/* Preview Frame */}
       <div className="flex-1 bg-[#efece3] relative overflow-hidden flex items-center justify-center p-2 sm:p-4 min-h-0">
         {loading && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#f6f4ee]/92 z-20 backdrop-blur-sm text-center p-4 gap-2">
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#f6f4ee] z-20 text-center p-4 gap-2">
             <Loader2 className="animate-spin text-[#2f5df5]" size={26} />
             <p className="text-xs font-semibold text-[#425066]">
-              Loading preview…
+              Loading preview...
             </p>
             <p className="text-[11px] text-[#7a869a] max-w-xs">
               Some hosts disable embedding; use &ldquo;Open&rdquo; to view directly.
@@ -145,6 +150,18 @@ function ModalDialog({ onClose, url, title }) {
           </div>
         )}
       </div>
+
+      {/* Mobile bottom open bar */}
+      <div className="sm:hidden px-4 pt-2.5 pb-[max(0.8rem,env(safe-area-inset-bottom))] bg-white border-t border-[#e6e2d6] flex items-center gap-2 shrink-0">
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex-1 h-11 rounded-full bg-[#2f5df5] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5"
+        >
+          <ExternalLink size={14} /> Open Website
+        </a>
+      </div>
     </motion.div>
   );
 }
@@ -157,7 +174,8 @@ export default function ProjectPreviewModal({ isOpen, onClose, url, title }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 bg-[#141c2f]/40 backdrop-blur-sm z-[110] flex items-center justify-center p-0 sm:p-5"
+          transition={{ duration: 0.15 }}
+          className="fixed inset-0 bg-[#141c2f]/45 sm:backdrop-blur-[2px] z-[110] flex items-center justify-center p-0 sm:p-5"
           onClick={onClose}
         >
           <ModalDialog key={url || "modal"} onClose={onClose} url={url} title={title} />

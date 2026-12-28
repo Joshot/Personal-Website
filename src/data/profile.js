@@ -24,7 +24,7 @@ export const profile = {
       label: "CV / Resume",
       fileName: "CV_Joshua_Hotama.pdf",
       url: "/assets/cv/CV_Joshua.pdf",
-      sizeLabel: "2.8 MB · 2 Pages",
+      sizeLabel: "2.8 MB - 2 Pages",
       summary: "Work experience, education, flagship builds, and technical skills.",
     },
     portfolio: {
@@ -32,7 +32,7 @@ export const profile = {
       label: "Portfolio Deck",
       fileName: "Portfolio_Joshua_Hotama.pdf",
       url: "/assets/portofolio/PORTOFOLIO%20JOSSS.pdf",
-      sizeLabel: "7.3 MB · 11 Pages",
+      sizeLabel: "7.3 MB - 11 Pages",
       summary: "Selected UI/UX case studies, web systems, and shipped visual work.",
     },
   },
@@ -41,7 +41,7 @@ export const profile = {
       role: "Software Developer",
       company: "PT. Eagle Indo Pharma",
       location: "Tangerang",
-      period: "Nov 2025 – Present",
+      period: "Nov 2025 - Present",
       highlights: [
         "Built the company E-Training platform (Next.js, Bootstrap, Figma) with three distinct roles: learners, trainers, and admins.",
         "Delivered backend enhancements for the company profile website and new production workflow features.",
@@ -52,7 +52,7 @@ export const profile = {
       role: "IT Intern",
       company: "PT. Cermai Makmur Abadi International",
       location: "Tangerang",
-      period: "Jul 2024 – Dec 2024",
+      period: "Jul 2024 - Dec 2024",
       highlights: [
         "Built \"Cermai Shop\", an internal Laravel app for inventory tracking, ordering, and payment processing.",
         "Maintained the KITEC customs web app (.NET Framework) used with Bea Cukai and supported ERP setup demos.",
@@ -63,7 +63,7 @@ export const profile = {
       role: "Web Developer Intern",
       company: "PT. Kalbe Farma TBK",
       location: "Cikarang",
-      period: "Feb 2024 – Jun 2024",
+      period: "Feb 2024 - Jun 2024",
       highlights: [
         "Built internal efficiency tools with MERN Stack and Laravel, including a 1-week machine scheduling app.",
         "Developed a Preventive Maintenance (PM) system for monthly schedules and designed two Figma UI concepts.",
@@ -74,7 +74,7 @@ export const profile = {
   education: {
     school: "Universitas Multimedia Nusantara (UMN)",
     degree: "Bachelor of Information Technology",
-    period: "2021 – 2025",
+    period: "2021 - 2025",
     gpa: "3.59 / 4.00",
     location: "Tangerang",
     focus: "Web engineering, computer networks, AI algorithms, security, and HCI.",
@@ -83,25 +83,25 @@ export const profile = {
     {
       title: "Elearning-Ku",
       role: "Full-Stack Developer",
-      period: "Feb – Jul 2025",
+      period: "Feb - Jul 2025",
       detail: "Intelligent Tutoring System with Bayesian Network adaptive difficulty across materials, quizzes, and assignments.",
     },
     {
       title: "Medang Lestari",
       role: "Backend Developer",
-      period: "Feb – Sep 2023",
+      period: "Feb - Sep 2023",
       detail: "Multi-image security reporting pipeline that aggregates records into automated PDF reports.",
     },
     {
       title: "Chamberlain",
       role: "Android & UI/UX",
-      period: "Aug – Dec 2023",
+      period: "Aug - Dec 2023",
       detail: "University organization fine-tracking Android app designed and built with Kotlin & Figma.",
     },
     {
       title: "The Struggles",
       role: "Game Developer",
-      period: "Aug – Dec 2023",
+      period: "Aug - Dec 2023",
       detail: "Hospital-maze FPS built in Unity with AI zombie enemies and escape mechanics.",
     },
   ],

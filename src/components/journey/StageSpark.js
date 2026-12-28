@@ -35,7 +35,7 @@ export default function StageSpark() {
               I am a fresh graduate from Multimedia Nusantara University with a passion for software development and UI/UX design. 
             </motion.p>
             <motion.p variants={textVariants} className="text-gray-500 text-lg leading-relaxed">
-              Every project starts with a spark—a problem worth solving. My journey begins by deeply understanding the core need, the audience, and how technology can bridge the gap.
+              Every project starts with a spark - a problem worth solving. My journey begins by deeply understanding the core need, the audience, and how technology can bridge the gap.
             </motion.p>
           </motion.div>
 
@@ -59,7 +59,7 @@ export default function StageSpark() {
               </motion.div>
             ))}
             
-            <div className="absolute inset-0 bg-[#4361ee]/20 blur-[80px] -z-10 rounded-full" />
+            <div className="hidden sm:block absolute inset-0 bg-[#2f5df5]/10 blur-[60px] -z-10 rounded-full" />
           </div>
         </div>
       </div>
